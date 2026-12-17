@@ -1,6 +1,6 @@
 # Applied AI for leadership operations
 
-Working tools for the jobs a Chief of Staff does every week: board papers, morning briefings, AI risk sign-off and keeping leaders informed. Each one started as a real problem in an executive office at Barclays and is rebuilt here on fictional data so anyone can try it.
+Working tools for the jobs a Chief of Staff does every week: board papers, morning briefings, AI risk sign-off and keeping leaders informed. Each one started as a real problem in an executive office at a global bank and is rebuilt here on fictional data so anyone can try it.
 
 **Live site:** https://mk-does-ai.github.io/applied-ai-leadership-ops/
 **Full portfolio:** https://khazma.framer.ai

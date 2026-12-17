@@ -13,7 +13,7 @@
 const SITE = {
   name: 'Ops Leadership Weekly',
   tagline: 'One piece a week on running operations well. Written for chiefs of staff, strategy and transformation leaders.',
-  author: 'Moe Khazma',
+  author: 'MK',
   home: 'https://khazma.framer.ai', // link back to your portfolio
   footer: 'Researched and drafted each week by Claude from live sources, published automatically.'
 };

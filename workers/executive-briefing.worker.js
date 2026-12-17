@@ -33,7 +33,7 @@ function parseRss(xml) {
 async function getFeed(url) {
   try {
     const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 6000);
-    const r = await fetch(url, { signal: ctl.signal, headers: { 'User-Agent': 'Mozilla/5.0 (compatible; KhazmaBriefingDemo/1.0)', 'Accept': 'application/rss+xml, application/xml, text/xml, */*' }, cf: { cacheTtl: 600, cacheEverything: true } });
+    const r = await fetch(url, { signal: ctl.signal, headers: { 'User-Agent': 'Mozilla/5.0 (compatible; BriefingDemo/1.0)', 'Accept': 'application/rss+xml, application/xml, text/xml, */*' }, cf: { cacheTtl: 600, cacheEverything: true } });
     clearTimeout(t);
     return r.ok ? parseRss(await r.text()) : [];
   } catch (e) { return []; } // a dead feed should not break the briefing
@@ -214,7 +214,7 @@ function buildBrief(fca, pra, comp, market, kpi) {
   section('1', 'Overnight: Markets, Regulators & Peers', idxGrid + ratesLine + macroWatch + readAcross + '<div class="subh">PRA / FCA developments</div>' + regList + '<div class="subh">Peer and competitor news</div>' + compList) +
   section('2', 'Group Performance & Risk Indicators', kpiGrid + opBlock + cyberBlock) +
   section('&#9733;', 'Priorities for Today', actionList) +
-  '<div class="foot">Live demo, regenerated on every page load. Market data &amp; internal KPIs are illustrative; PRA/FCA &amp; competitor items are live RSS. Prototyped as an n8n workflow; now running on a free Cloudflare Worker. Built by Khazma.</div>' +
+  '<div class="foot">Live demo, regenerated on every page load. Market data &amp; internal KPIs are illustrative; PRA/FCA &amp; competitor items are live RSS. Prototyped as an n8n workflow; now running on a free Cloudflare Worker. Built by MK.</div>' +
   '</div></body></html>';
 
   return html;
