@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meeting paper hub (demo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2ec;--card:#fbfdfa;--ink:#26221d;--mut:#7a7167;--line:#dbe3d6;--acc:#2f5d50;--accbg:#e3eee9;--warn:#b4631d;--warnbg:#fbeedd;--blue:#2d5b9a;--bluebg:#e4edf8;--plum:#7a3f74;--plumbg:#f3e6f1;--ok:#2f7a4a;--okbg:#e2f1e7}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 "DM Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+#app{position:relative;overflow-x:clip;width:100%;max-width:1240px;margin:0 auto;padding:22px 22px 28px;min-height:760px}
+button{font:inherit;color:inherit;cursor:pointer}
+header.h{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.h h1{font:600 28px/1.1 Fraunces,Georgia,serif;margin:0 0 4px;letter-spacing:-.01em}
+.h p{margin:0;color:var(--mut);max-width:560px}
+.h .sp{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 16px;font-weight:500}
+.btn:hover{border-color:#c3cfbd}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.pri:hover{background:#264c42}
+.btn.ghost{border-color:transparent;background:none;color:var(--mut)}
+.btn:disabled{opacity:.45;cursor:default}
+.tabs{display:inline-flex;background:#dde6d9;border-radius:999px;padding:4px;margin-bottom:16px}
+.tabs button{border:0;background:none;padding:7px 18px;border-radius:999px;font-weight:500;color:var(--mut)}
+.tabs button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(60,40,10,.12)}
+.tabs em{font-style:normal;background:var(--acc);color:#fff;border-radius:999px;font-size:11px;padding:1px 7px;margin-left:6px}
+.demo{background:#e8efe0;color:#3d5a2a;border-radius:10px;padding:8px 14px;font-size:12.5px;margin-bottom:14px}
+.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:start}
+.col{background:#e1e9dd;border-radius:16px;padding:10px;min-height:420px}
+.ch{display:flex;align-items:center;gap:8px;padding:4px 6px 4px;font-weight:700}
+.ch .n{margin-left:auto;background:var(--card);border-radius:999px;font-size:12px;padding:0 9px;color:var(--mut);font-weight:500}
+.cs{font-size:12px;color:var(--mut);padding:0 6px 10px}
+.dot{width:10px;height:10px;border-radius:50%}
+.c{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-bottom:8px;box-shadow:0 1px 0 rgba(60,40,10,.04);transition:transform .15s,box-shadow .15s}
+.c:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(60,40,10,.1)}
+.c b{display:block;font-weight:600;line-height:1.3;margin-bottom:4px}
+.c .m{font-size:12px;color:var(--mut)}
+.c .f{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}
+.tag{font-size:11px;border-radius:999px;padding:1px 8px;background:#e1e9dd;color:var(--mut);font-weight:500}
+.tag.w{background:var(--warnbg);color:var(--warn)}
+.tag.new{background:var(--accbg);color:var(--acc)}
+.c.fresh{animation:pop .5s}
+@keyframes pop{from{opacity:0;transform:translateY(-8px) scale(.97)}to{opacity:1;transform:none}}
+.empty{color:var(--mut);font-size:12.5px;padding:14px 8px;text-align:center}
+/* week view */
+.wk{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.wh{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.wh h2{font:600 20px Fraunces,Georgia,serif;margin:0}
+.wh span{color:var(--mut)}
+.day{padding:10px 18px 4px;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);background:#f4f8f2;border-top:1px solid var(--line);font-weight:700}
+.day:first-of-type{border-top:0}
+.mr{display:grid;grid-template-columns:70px 1.6fr 1fr 1fr 1.3fr;gap:12px;align-items:center;padding:12px 18px;border-top:1px solid var(--line)}
+.mr .t{font-weight:700;font-variant-numeric:tabular-nums}
+.mr .nm{font-weight:600}
+.lab{display:none;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.doc{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:5px 10px;background:#fff;color:inherit;text-decoration:none;font-size:12.5px}
+.doc:hover{border-color:var(--acc)}
+.doc i{font-style:normal;background:#c0392b;color:#fff;font-size:9px;font-weight:700;border-radius:3px;padding:2px 4px}
+.st{display:inline-block;border-radius:999px;padding:3px 11px;font-size:12px;font-weight:600}.st.aw{background:#e1e9dd;color:var(--mut);border:1px dashed #b7c6b0}.st.cs{background:var(--warnbg);color:var(--warn)}.st.ld{background:var(--bluebg);color:var(--blue)}
+.wait{padding:14px 18px;background:#f4f8f2;border-top:1px solid var(--line);color:var(--mut);font-size:13px}
+.wait b{color:var(--ink)}
+.heads{display:grid;grid-template-columns:70px 1.6fr 1fr 1fr 1.3fr;gap:12px;padding:8px 18px;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;border-top:1px solid var(--line);font-weight:700}
+/* panel */
+.scrim{position:absolute;inset:0;background:rgba(38,34,29,.35);opacity:0;pointer-events:none;transition:.2s;z-index:5}
+.scrim.on{opacity:1;pointer-events:auto}
+.panel{position:absolute;top:0;right:0;bottom:0;width:440px;max-width:100%;background:var(--card);z-index:6;transform:translateX(105%);transition:transform .25s;box-shadow:-10px 0 30px rgba(60,40,10,.15);display:flex;flex-direction:column}
+.panel.on{transform:none}
+.ph{padding:18px 20px 12px;border-bottom:1px solid var(--line);position:relative}
+.ph h2{font:600 21px/1.2 Fraunces,Georgia,serif;margin:6px 28px 4px 0}
+.x{position:absolute;top:12px;right:14px;border:0;background:none;font-size:24px;color:var(--mut)}
+.pb{padding:16px 20px;overflow:auto;flex:1}
+.pf{padding:14px 20px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;background:#f4f8f2}
+.pf .btn{flex:1;min-width:140px}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;margin:0 0 16px}
+.kv dt{color:var(--mut)}.kv dd{margin:0;font-weight:500}
+.sec{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);font-weight:700;margin:16px 0 8px}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line)}
+.chk input{margin-top:3px;accent-color:var(--acc);width:16px;height:16px}
+.note{background:var(--warnbg);border-radius:10px;padding:10px 12px;color:#6f3d10;margin-bottom:8px}
+.note small{display:block;color:var(--warn);font-weight:700;text-transform:uppercase;font-size:10.5px;letter-spacing:.06em}
+textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;min-height:72px;resize:vertical;background:#fff}
+textarea:focus{outline:2px solid var(--accbg);border-color:var(--acc)}
+.tl{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid var(--line)}
+.tl li{position:relative;padding:0 0 12px 12px}
+.tl li:before{content:"";position:absolute;left:-20px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--acc);border:2px solid var(--card)}
+.tl span{display:block;color:var(--mut);font-size:12px}
+.toast{position:absolute;left:50%;bottom:20px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;opacity:0;transition:.25s;z-index:9;pointer-events:none;max-width:90%}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.mid .flow{grid-template-columns:repeat(3,1fr)}
+.nar #app,#app.nar{padding:14px 12px 24px;min-height:0}
+.nar .h h1{font-size:24px}
+.nar .h .sp{margin-left:0;width:100%}.nar .h .sp .btn{flex:1}
+.nar .tabs{display:flex;width:100%}.nar .tabs button{flex:1;padding:9px 8px}
+.nar .heads{display:none}
+.nar .mr{grid-template-columns:56px 1fr;gap:4px 10px;padding:12px 14px}.nar .mr>*:nth-child(n+3){grid-column:2}.nar .lab{display:inline}
+.nar .wh,.nar .wait,.nar .day{padding-left:14px;padding-right:14px}
+.nar .flow{display:block}
+.nar .col{min-height:0;margin-bottom:10px;padding:6px 10px}.nar .col.open{padding-bottom:10px}
+.ch.acc{width:100%;border:0;background:none;padding:10px 4px;font-size:15px;text-align:left}.ch.acc .chev{margin-left:2px;color:var(--mut);transition:transform .2s}.col.open .chev{transform:rotate(180deg)}.nar .cs{padding-top:0}
+.nar .c{padding:13px 14px}
+.nar .scrim{position:fixed}
+.nar .panel{position:fixed;top:auto;left:0;right:0;bottom:0;width:100%;height:88vh;border-radius:18px 18px 0 0;transform:translateY(105%)}
+.nar .panel.on{transform:none}
+.nar .pf .btn{min-width:0}
+.nar .kv{grid-template-columns:84px 1fr}
+.nar .toast{position:fixed;bottom:16px}
+</style>
+</head>
+<body>
+<div id="app">
+ <header class="h"><div><h1>Meeting paper hub</h1></div>
+  <div class="sp"><button class="btn" id="reset">Reset demo</button><button class="btn pri" id="pull">Pull in new papers</button></div></header>
+ <div class="demo">Demo with made-up meetings and papers. Click any card to review it, or press "Pull in new papers" to watch new ones arrive.</div>
+ <div class="tabs" id="tabs"><button data-t="flow" class="on">Review funnel</button><button data-t="week">Next 7 days<em id="rc">0</em></button></div>
+ <div id="view"></div>
+ <div class="scrim" id="scrim"></div><aside class="panel" id="panel" aria-label="Paper details"></aside>
+ <div class="toast" id="toast" role="status"></div>
+</div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ST=[
+ {k:'cos',n:'CoS office review',s:'New papers land here automatically. Check it is the right paper, clear and on time',c:'#b4631d'},
+ {k:'lead',n:'With the leader',s:'Leader reads and decides',c:'#2d5b9a'},
+ {k:'done',n:'Ready',s:'Final paper, goes into the leader\'s week',c:'#2f7a4a'}];
+const AES=['Priya Raman','Tom Hadley','Sofia Marchetti','Daniel Okoye','Hannah Weiss','Marcus Lindqvist','Aisha Karim'];
+const D0=new Date();D0.setHours(0,0,0,0);
+const day=n=>{const d=new Date(D0);d.setDate(d.getDate()+n);return d};
+const fmtDay=d=>d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+const fmtShort=d=>d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+const mk=(id,name,off,time,type,ae,paper,pages,stage,hist,comment)=>({id,name,off,time,type,ae,paper,pages,stage,hist:hist||[],comment:comment||'',chk:[0,0,0]});
+const base=()=>[
+ mk(1,'Monthly Executive Committee',1,'09:00','Committee','Priya Raman','Exco_Pack_Nov.pdf',34,'done',['Pulled in from shared drive','CoS office checked and approved','Leader read, no changes']),
+ mk(2,'Board Risk Committee',2,'14:00','Board','Tom Hadley','Risk_Appetite_Update.pdf',18,'done',['Pulled in from shared drive','CoS office checked and approved','Leader sent comments back to CoS office','Paper updated and re-checked']),
+ mk(3,'Investment Committee',3,'10:30','Committee','Sofia Marchetti','IC_Paper_Q4_Allocation.pdf',22,'lead',['Pulled in from shared drive','CoS office checked and approved']),
+ mk(4,'Strategy Offsite Prep',3,'16:00','Working session','Daniel Okoye','Offsite_Agenda_Draft.pdf',9,'cos',['Pulled in from shared drive']),
+ mk(5,'Client Council Dinner Briefing',4,'12:00','Client','Hannah Weiss','Council_Briefing_Note.pdf',6,'cos',['Pulled in from shared drive','CoS office checked and approved','Leader sent comments back to CoS office'],'Please add the three open complaints and who owns each one.'),
+ mk(6,'People & Culture Review',5,'11:00','Review','Marcus Lindqvist','Engagement_Results.pdf',15,'cos',['Pulled in from shared drive']),
+ mk(7,'Quarterly Town Hall Prep',5,'15:00','Working session','Aisha Karim','TownHall_Script_v2.pdf',12,'lead',['Pulled in from shared drive','CoS office checked and approved']),
+ mk(8,'Regulator Catch-up',6,'10:00','External','Tom Hadley','Regulator_Talking_Points.pdf',5,'cos',['Pulled in from shared drive']),
+ mk(9,'Technology Steering Group',6,'13:30','Committee','Priya Raman','Tech_Roadmap_Update.pdf',27,'cos',['Pulled in from shared drive']),
+ Object.assign(mk(11,'Budget Planning Session',4,'09:30','Review','Sofia Marchetti','',0,'none'),{inc:['FY27_Budget_Draft.pdf',31]}),
+ Object.assign(mk(12,'Supplier Strategy Discussion',2,'11:30','Working session','Aisha Karim','',0,'none'),{inc:['Supplier_Options_Paper.pdf',14]}),
+ Object.assign(mk(13,'Partner Bank Visit',5,'09:00','External','Hannah Weiss','',0,'none'),{inc:['Partner_Visit_Brief.pdf',8]}),
+ Object.assign(mk(14,'Transformation Programme Board',6,'16:30','Board','Marcus Lindqvist','',0,'none'),{inc:['Programme_Status_Report.pdf',19]}),
+ mk(15,'Lunch with the Chair',3,'12:30','External','Priya Raman','',0,'none'),
+ mk(10,'Weekly 1:1, Head of Operations',0,'17:00','1:1','Daniel Okoye','1to1_Notes_Ops.pdf',3,'done',['Pulled in from shared drive','CoS office checked and approved','Leader read, no changes'])];
+
+let openSec='',items=base(),tab='flow',sel=null;
+const byId=id=>items.find(x=>x.id===id);
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2400)};
+const card=(it,fresh)=>`<button class="c ${fresh?'fresh':''}" data-id="${it.id}"><b>${esc(it.name)}</b><div class="m">${fmtShort(day(it.off))}, ${it.time} · ${esc(it.type)}</div><div class="m">AE: ${esc(it.ae)}</div><div class="f"><span class="tag">${esc(it.paper.length>26?it.paper.slice(0,24)+'…':it.paper)}</span>${it.stage==='cos'&&it.comment?'<span class="tag w">Leader comments</span>':''}${it.fresh?'<span class="tag new">Just arrived</span>':''}</div></button>`;
+function viewFlow(){const nar=$('#app').classList.contains('nar');
+ return `<div class="flow">${ST.map(s=>{const L=items.filter(i=>i.stage===s.k).sort((a,b)=>a.off-b.off||a.time.localeCompare(b.time)),open=!nar||openSec===s.k;
+ const head=nar?`<button class="ch acc" data-sec="${s.k}" aria-expanded="${open}"><span class="dot" style="background:${s.c}"></span>${s.n}<span class="n">${L.length}</span><svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>`:`<div class="ch"><span class="dot" style="background:${s.c}"></span>${s.n}<span class="n">${L.length}</span></div>`;
+ return `<section class="col ${open?'open':''}">${head}${open?`<div class="cs">${s.s}</div>${L.length?L.map(i=>card(i,i.fresh)).join(''):'<div class="empty">Nothing here right now</div>'}`:''}</section>`}).join('')}</div>`}
+function paperCell(i){if(i.stage==='done')return `<a class="doc" href="#" data-doc="${i.id}"><i>PDF</i>${esc(i.paper)}</a>`;
+ if(i.stage==='none')return '<span class="st aw">Awaiting paper</span>';
+ return `<span class="st ${i.stage==='lead'?'ld':'cs'}">${i.stage==='lead'?'With the leader':'CoS office review'}</span>`}
+function viewWeek(){const R=items.filter(i=>i.off>=0&&i.off<7).sort((a,b)=>a.off-b.off||a.time.localeCompare(b.time)),rd=R.filter(i=>i.stage==='done').length,aw=R.filter(i=>i.stage==='none').length;
+ let h=`<div class="wk"><div class="wh"><h2>The leader's next 7 days</h2><span>${fmtShort(day(0))} to ${fmtShort(day(6))} · ${R.length} meetings · ${rd} paper${rd===1?'':'s'} ready${aw?' · '+aw+' awaiting':''}</span></div><div class="heads"><span>Time</span><span>Meeting</span><span>Type</span><span>AE</span><span>Paper</span></div>`;
+ let last=-1;R.forEach(i=>{if(i.off!==last){h+=`<div class="day">${i.off===0?'Today · ':i.off===1?'Tomorrow · ':''}${fmtDay(day(i.off))}</div>`;last=i.off}
+  h+=`<div class="mr"><div class="t">${i.time}</div><div class="nm">${esc(i.name)}</div><div><span class="lab">Type: </span>${esc(i.type)}</div><div><span class="lab">AE: </span>${esc(i.ae)}</div><div>${paperCell(i)}</div></div>`});
+ return h+'</div>'}
+function render(){const done=items.filter(i=>i.stage==='done'&&i.off>=0&&i.off<7).length;$('#rc').textContent=done;
+ $('#view').innerHTML=tab==='flow'?viewFlow():viewWeek();
+ document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+ items.forEach(i=>i.fresh=false)}
+function panel(id){sel=id;const it=byId(id),s=ST.find(x=>x.k===it.stage);let body='',foot='';
+ const kv=`<dl class="kv"><dt>Date</dt><dd>${fmtDay(day(it.off))}</dd><dt>Time</dt><dd>${it.time}</dd><dt>Type</dt><dd>${esc(it.type)}</dd><dt>AE</dt><dd>${esc(it.ae)}</dd><dt>Paper</dt><dd><a class="doc" href="#" data-doc="${it.id}"><i>PDF</i>${esc(it.paper)}</a> <span style="color:var(--mut)">${it.pages} pages</span></dd></dl>`;
+ if(it.stage==='cos'){body=(it.comment?`<div class="note"><small>Comments from the leader</small>${esc(it.comment)}</div>`:'')+`<div class="sec">CoS office checklist</div>${['Right paper for this meeting','Clear ask or decision on the first page','Length and format suitable for the leader'].map((t,i)=>`<label class="chk"><input type="checkbox" data-chk="${i}" ${it.chk[i]?'checked':''}><span>${t}</span></label>`).join('')}`;foot=`<button class="btn pri" data-act="lead">Send to leader</button>`}
+ if(it.stage==='lead'){body=`<div class="sec">Leader's decision</div><p style="margin:0 0 8px">Read the paper, then either approve it as it is or send comments back to the CoS office to action with the team.</p><textarea id="nt" placeholder="Comments (leave empty if none)"></textarea>`;foot=`<button class="btn" data-act="comment">Send comments back</button><button class="btn pri" data-act="approve">Approve, no changes</button>`}
+ if(it.stage==='done'){body=`<div class="note" style="background:var(--okbg);color:#1f5a35"><small style="color:var(--ok)">Final</small>This paper is in the leader's diary view.</div>`;foot='<button class="btn" data-act="reopen">Reopen for changes</button>'}
+ $('#panel').innerHTML=`<div class="ph"><button class="x" data-act="close" aria-label="Close">&times;</button><span class="tag" style="background:${s.c};color:#fff">${s.n}</span><h2>${esc(it.name)}</h2></div><div class="pb">${kv}${body}<div class="sec">History</div><ul class="tl">${it.hist.map(h=>`<li>${esc(h)}</li>`).reverse().join('')}</ul></div><div class="pf">${foot}</div>`;
+ $('#panel').classList.add('on');$('#scrim').classList.add('on')}
+function close(){sel=null;$('#panel').classList.remove('on');$('#scrim').classList.remove('on')}
+function move(it,stage,msg,tmsg){it.stage=stage;openSec=stage;it.hist.push(msg);close();render();toast(tmsg||msg)}
+$('#app').addEventListener('click',e=>{
+ const d=e.target.closest('[data-doc]');if(d){e.preventDefault();toast('In the live version this opens the paper');return}
+ const c=e.target.closest('.c');if(c){panel(+c.dataset.id);return}
+ const sc=e.target.closest('[data-sec]');if(sc){openSec=openSec===sc.dataset.sec?'':sc.dataset.sec;render();return}
+ const t=e.target.closest('[data-t]');if(t){tab=t.dataset.t;render();return}
+ if(e.target.id==='scrim'){close();return}
+ const a=e.target.closest('[data-act]');if(!a)return;const it=sel&&byId(sel),act=a.dataset.act,nt=($('#nt')||{}).value||'';
+ if(act==='close')close();
+  else if(act==='lead')move(it,'lead','CoS office checked and approved','Sent to the leader'),it.comment='';
+ else if(act==='approve')(it.comment=''),move(it,'done','Leader read, no changes','Approved and added to the leader\'s week');
+ else if(act==='comment'){it.comment=nt.trim()||'Leader asked for changes. Please update.';move(it,'cos','Leader sent comments back to CoS office','Comments sent back to the CoS office')}
+ else if(act==='reopen')move(it,'cos','Reopened for changes','Moved back to CoS office review')});
+$('#app').addEventListener('change',e=>{if(e.target.dataset.chk!==undefined&&sel)byId(sel).chk[+e.target.dataset.chk]=e.target.checked?1:0});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+$('#pull').onclick=()=>{const it=items.filter(x=>x.stage==='none'&&x.inc).sort((a,b)=>a.off-b.off)[0];
+ if(!it){toast('No more papers to pull in for this demo. Press Reset demo to start again.');return}
+ it.paper=it.inc[0];it.pages=it.inc[1];it.stage='cos';it.hist=['Paper found in the shared folder and matched to the diary'];it.fresh=true;openSec='cos';tab='flow';render();toast('New paper arrived: '+it.paper);
+ setTimeout(()=>{const c=document.querySelector('.c.fresh');if(c)c.scrollIntoView({block:'nearest',behavior:'smooth'})},50)};
+$('#reset').onclick=()=>{items=base();openSec='';close();render();toast('Demo reset')};
+function sizeCls(){var a=$('#app'),w=a.getBoundingClientRect().width,n=w<720,m=!n&&w<1000;if(a.classList.contains('nar')!==n||a.classList.contains('mid')!==m){a.classList.toggle('nar',n);a.classList.toggle('mid',m);render()}}
+render();
+// Fit the host box (Framer's HTML embed can shrink-wrap the page)
+(function(){var app=$('#app'),obs=null,watched=[];
+ function clipRight(){var right=document.documentElement.clientWidth||innerWidth,el=app.parentElement;while(el&&el!==document.documentElement){var s=getComputedStyle(el);if(s.overflowX!=='visible'){right=Math.min(right,el.getBoundingClientRect().right)}el=el.parentElement}return right}
+ function wider(){var cur=app.getBoundingClientRect().width,el=app.parentElement;while(el&&el!==document.documentElement){if(el.getBoundingClientRect().width>cur+20)return el;el=el.parentElement}return null}
+ function apply(){app.style.width='';app.style.maxWidth='';app.style.margin='';var r=app.getBoundingClientRect(),box=wider(),w=r.width;
+  if(box)w=box.getBoundingClientRect().width;
+  var room=clipRight()-r.left;if(room>40)w=Math.min(w,room);
+  if(box||w<r.width-1)app.style.margin='0';app.style.width=Math.floor(w)+'px';app.style.maxWidth='100%';
+  if(box&&window.ResizeObserver&&watched.indexOf(box)<0){watched.push(box);if(!obs)obs=new ResizeObserver(apply);obs.observe(box)}}
+ apply();setTimeout(apply,300);setTimeout(apply,1200);window.addEventListener('resize',apply);window.__fit=apply})();
+sizeCls();window.addEventListener('resize',sizeCls);setTimeout(sizeCls,400);setTimeout(sizeCls,1300);if(window.ResizeObserver)new ResizeObserver(sizeCls).observe($('#app'));
+</script>
+</body>
+</html>

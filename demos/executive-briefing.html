@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Strategy Daily Briefing: Interactive Demo</title>
+<script src="https://cdn.jsdelivr.net/npm/@webcomponents/webcomponentsjs@2.0.0/webcomponents-loader.js"></script>
+<script src="https://www.unpkg.com/lit@2.0.0-rc.2/polyfill-support.js"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@n8n_io/n8n-demo-component/n8n-demo.bundled.js"></script>
+<style>
+  :root{ --navy:#0b2e4f; --ink:#1a1a1a; --muted:#6b7280; --line:#e6e9ee; --card:#ffffff; --accent:#2c7fb8; }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{ background:transparent; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; color:var(--ink); -webkit-font-smoothing:antialiased; }
+  .wrap{max-width:820px;margin:0 auto;padding:8px}
+  .head{margin-bottom:8px}
+  .sub{font-size:14px;color:var(--muted);margin-top:6px;line-height:1.5}
+  .runrow{margin:16px 0 8px}
+  .runbtn{ appearance:none;border:0;cursor:pointer;width:100%; background:var(--navy);color:#fff;font-size:15px;font-weight:700; padding:14px 22px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:10px; box-shadow:0 2px 10px rgba(11,46,79,.22);transition:transform .08s ease,opacity .2s ease; }
+  .runbtn:hover{transform:translateY(-1px)}
+  .runbtn:active{transform:translateY(0)}
+  .runbtn[disabled]{opacity:.55;cursor:not-allowed;transform:none}
+  .runbtn .spin{width:15px;height:15px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;display:none}
+  .runbtn.loading .spin{display:inline-block}
+  .runbtn.loading .tri{display:none}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px;margin-bottom:18px;box-shadow:0 1px 3px rgba(0,0,0,.04);overflow:hidden}
+  .panel .label{padding:10px 12px 4px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
+  n8n-demo{display:block;width:100%;height:440px}
+  .outwrap{position:relative;min-height:120px}
+  .placeholder{ display:flex;flex-direction:column;align-items:center;justify-content:center; text-align:center;color:var(--muted);padding:56px 20px; }
+  .placeholder svg{opacity:.35;margin-bottom:12px}
+  .frame{width:100%;border:0;border-radius:12px;background:#fff;display:none}
+  .frame.show{display:block}
+  .meta{font-size:12px;color:var(--muted);padding:10px 14px 4px;display:none}
+  .meta.show{display:block}
+  .prog{display:none;padding:34px 22px 40px}
+  .prog.show{display:block}
+  .pbar{height:4px;border-radius:99px;background:var(--line);overflow:hidden}
+  .pbar i{display:block;height:100%;width:0;background:var(--navy);border-radius:99px}
+  .pstage{margin-top:12px;font-size:13px;color:var(--muted);text-align:center;min-height:20px}
+  .pstage b{color:var(--navy);font-weight:700}
+  .err{display:none;color:#c0392b;background:#fdf2f2;border:1px solid #f3c5c5;border-radius:12px;padding:14px;font-size:13px;margin:8px}
+  .err.show{display:block}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="runrow">
+    <button id="run" class="runbtn"><span class="tri">&#9654;</span><span class="spin"></span><span id="runlabel">Run workflow</span></button>
+  </div>
+
+  <div class="panel">
+    <div class="label">The workflow design (n8n canvas)</div>
+    <n8n-demo id="canvas" frame="false" clicktointeract="false" collapseformobile="false" disableinteractivity="false" tidyup="true" theme="light"
+      workflow='{"nodes":[{"id":"0b6cd0da-e61c-4f12-a1e3-8a8ccd557779","name":"Portfolio Webhook","type":"n8n-nodes-base.webhook","typeVersion":2.1,"position":[0,480],"parameters":{"httpMethod":"GET","path":"exec-briefing-demo","responseMode":"responseNode","options":{}},"webhookId":"16718793-2b91-4bf5-8a4b-0b1cadeb688e"},{"id":"c1945b95-839a-4fa5-a252-6dafce01f2ae","name":"FCA Regulatory Feed","type":"n8n-nodes-base.rssFeedRead","typeVersion":1.2,"position":[224,192],"parameters":{"url":"https://www.fca.org.uk/news/rss.xml"}},{"id":"cd0734bc-cb19-45f4-9570-001a54461965","name":"PRA Regulatory Feed","type":"n8n-nodes-base.rssFeedRead","typeVersion":1.2,"position":[224,384],"parameters":{"url":"https://www.bankofengland.co.uk/rss/news"}},{"id":"2d365e70-4ae8-4d0e-8953-fb33c197403f","name":"Competitor IR Feed","type":"n8n-nodes-base.rssFeedRead","typeVersion":1.2,"position":[224,576],"parameters":{"url":"https://news.google.com/rss/search?q=investment+bank+earnings+when:1d&hl=en-GB&gl=GB&ceid=GB:en"}},{"id":"59e007fa-8ec1-4784-a367-fe3b9746c356","name":"Market Data API","type":"n8n-nodes-base.code","typeVersion":2,"position":[224,768],"parameters":{"mode":"runOnceForAllItems","language":"javaScript","jsCode":"// Returns illustrative indices, rates, FX and commodities with intraday jitter."}},{"id":"4468e661-0380-49ad-97e4-f2c06241913d","name":"KPI & Telemetry API","type":"n8n-nodes-base.code","typeVersion":2,"position":[224,960],"parameters":{"mode":"runOnceForAllItems","language":"javaScript","jsCode":"// Returns balance-sheet KPIs (CET1, LCR, NSFR, RoTE...) plus operational SLA/outage telemetry."}},{"id":"d142b98b-043a-42df-83ac-cc1bca0b55ad","name":"Merge All Sources","type":"n8n-nodes-base.merge","typeVersion":3.2,"position":[448,416],"parameters":{"mode":"append","numberInputs":5}},{"id":"599f5ac7-fb53-4493-aef4-2478ad18d09d","name":"Build Executive Brief","type":"n8n-nodes-base.code","typeVersion":2,"position":[672,480],"parameters":{"mode":"runOnceForAllItems","language":"javaScript","jsCode":"// Assembles the three-part executive briefing into responsive HTML."}},{"id":"8050a5db-1cc9-4f9c-9204-a47a40800a41","name":"Respond With HTML","type":"n8n-nodes-base.respondToWebhook","typeVersion":1.5,"position":[896,480],"parameters":{"respondWith":"text","responseBody":"={{ $json.html }}","options":{"responseHeaders":{"entries":[{"name":"Content-Type","value":"text/html; charset=utf-8"},{"name":"Cache-Control","value":"no-store"},{"name":"Access-Control-Allow-Origin","value":"*"}]}}}}],"connections":{"Portfolio Webhook":{"main":[[{"node":"FCA Regulatory Feed","type":"main","index":0},{"node":"PRA Regulatory Feed","type":"main","index":0},{"node":"Competitor IR Feed","type":"main","index":0},{"node":"Market Data API","type":"main","index":0},{"node":"KPI & Telemetry API","type":"main","index":0}]]},"FCA Regulatory Feed":{"main":[[{"node":"Merge All Sources","type":"main","index":0}]]},"PRA Regulatory Feed":{"main":[[{"node":"Merge All Sources","type":"main","index":1}]]},"Competitor IR Feed":{"main":[[{"node":"Merge All Sources","type":"main","index":2}]]},"Market Data API":{"main":[[{"node":"Merge All Sources","type":"main","index":3}]]},"KPI & Telemetry API":{"main":[[{"node":"Merge All Sources","type":"main","index":4}]]},"Merge All Sources":{"main":[[{"node":"Build Executive Brief","type":"main","index":0}]]},"Build Executive Brief":{"main":[[{"node":"Respond With HTML","type":"main","index":0}]]}}}'></n8n-demo>
+  </div>
+
+  <div class="panel">
+    <div class="label">The output</div>
+    <div class="outwrap">
+      <div class="placeholder" id="placeholder">
+        <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h7M7 17h4"/></svg>
+        <div>Press <strong>Run workflow</strong> to generate a fresh briefing.</div>
+      </div>
+      <div class="prog" id="prog" role="status" aria-live="polite"><div class="pbar"><i id="barfill"></i></div><div class="pstage" id="stage"></div></div>
+      <div class="err" id="err"></div>
+      <div class="meta" id="meta"></div>
+      <iframe id="frame" class="frame" height="1400" title="Strategy Daily Briefing output"></iframe>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Live Cloudflare Worker that builds the briefing.
+  var ENDPOINT = "https://billowing-frost-2265.hamoodyuk.workers.dev/";
+  var btn = document.getElementById('run');
+  var label = document.getElementById('runlabel');
+  var frame = document.getElementById('frame');
+  var placeholder = document.getElementById('placeholder');
+  var meta = document.getElementById('meta');
+  var err = document.getElementById('err');
+  function fitFrame(){
+    try {
+      var doc = frame.contentDocument || frame.contentWindow.document;
+      var h = Math.max(doc.body.scrollHeight, doc.documentElement.scrollHeight);
+      if (h) frame.style.height = (h + 20) + 'px';
+    } catch(e){}
+  }
+  var prog = document.getElementById('prog');
+  var fill = document.getElementById('barfill');
+  var stage = document.getElementById('stage');
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Mirrors the real workflow: webhook, parallel reads, generators, merge, build.
+  var STAGES = [
+    { t: 'Webhook triggered', p: 8, ms: 450 },
+    { t: 'Reading FCA, PRA and competitor feeds in parallel', p: 42, ms: 850 },
+    { t: 'Generating market data and KPIs', p: 68, ms: 600 },
+    { t: 'Merging 5 sources', p: 86, ms: 500 },
+    { t: 'Building the briefing', p: 100, ms: 500 }
+  ];
+  function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+  async function playStages(token){
+    prog.classList.add('show');
+    fill.style.transition = 'none'; fill.style.width = '0%'; void fill.offsetWidth;
+    for (var i = 0; i < STAGES.length; i++){
+      if (token.cancel) return;
+      var st = STAGES[i];
+      stage.innerHTML = '<b>' + (i + 1) + '/' + STAGES.length + '</b> &nbsp;' + st.t + '\u2026';
+      fill.style.transition = 'width ' + st.ms + 'ms ease-out';
+      fill.style.width = st.p + '%';
+      await sleep(st.ms);
+    }
+  }
+  async function run(){
+    err.classList.remove('show');
+    if (!ENDPOINT){ err.textContent = 'The live briefing is unavailable right now. Please try again shortly.'; err.classList.add('show'); return; }
+    btn.disabled = true; btn.classList.add('loading'); label.textContent = 'Running\u2026';
+    frame.classList.remove('show'); meta.classList.remove('show'); placeholder.style.display = 'none';
+    var token = { cancel: false };
+    var anim = reduce ? Promise.resolve() : playStages(token);
+    if (!reduce) { try { prog.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {} }
+    try {
+      var r = await fetch(ENDPOINT, { headers: { 'Accept': 'text/html' }, cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      var html = await r.text();
+      await anim; // the bar finishes even if the Worker answered instantly
+      prog.classList.remove('show');
+      frame.onload = fitFrame;
+      frame.srcdoc = html;
+      frame.classList.add('show');
+      meta.textContent = 'Generated live \u00b7 ' + new Date().toLocaleString();
+      meta.classList.add('show');
+      setTimeout(fitFrame, 300);
+      try { meta.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+    } catch (e) {
+      token.cancel = true; prog.classList.remove('show'); placeholder.style.display = '';
+      err.textContent = 'Could not reach the workflow: ' + e.message + '. Try again in a moment.';
+      err.classList.add('show');
+    }
+    btn.disabled = false; btn.classList.remove('loading'); label.textContent = 'Run again';
+  }
+  btn.addEventListener('click', run);
+
+  // FIT-START
+  // Some hosts (e.g. Framer's HTML embed) centre this page in a box that shrinks to fit its content,
+  // so it stays narrow. Find the real box (the first ancestor wider than us) and fill it.
+  (function(){
+    var wrap = document.querySelector('.wrap'), box = null;
+    if (!wrap) return;
+    function findBox(){
+      var cur = wrap.getBoundingClientRect().width, el = wrap.parentElement;
+      while (el && el !== document.documentElement) {
+        if (el.getBoundingClientRect().width > cur + 20) return el;
+        el = el.parentElement;
+      }
+      return null;
+    }
+    function apply(){
+      if (!box) { wrap.style.width = ''; box = findBox(); if (box && window.ResizeObserver) new ResizeObserver(apply).observe(box); }
+      if (box) wrap.style.width = Math.floor(box.getBoundingClientRect().width) + 'px';
+    }
+    apply();
+    setTimeout(apply, 300); setTimeout(apply, 1200);
+    window.addEventListener('resize', apply);
+  })();
+  // FIT-END
+
+</script>
+</body>
+</html>

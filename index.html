@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Moe Khazma · Applied AI for leadership ops</title>
+<meta name="description" content="Working tools for executive operations: briefings, board paper flow, AI risk governance and self-running content pipelines. Built by a Chief of Staff.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbfaf7;--card:#fff;--fg:#161616;--mut:#64635e;--line:#e6e3dc;--acc:#d9480f;--acc2:#fff3ec;--ok:#2f7d4f}
+@media(prefers-color-scheme:dark){:root{--bg:#111110;--card:#1a1918;--fg:#f0eee9;--mut:#a09e95;--line:#2a2927;--acc:#ff8a4c;--acc2:#2a1c14;--ok:#58c27d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:980px;margin:0 auto;padding:56px 24px 80px}
+.eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);font-weight:600}
+h1{font:400 clamp(36px,6vw,60px)/1.04 "Instrument Serif",Georgia,serif;letter-spacing:-.02em;margin:10px 0 16px}
+h2{font:400 32px/1.1 "Instrument Serif",Georgia,serif;margin:64px 0 8px}
+h3{font-size:18px;margin:6px 0 6px;font-weight:600}
+.lead{font-size:18px;color:var(--mut);max-width:40em;margin:0}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.btn{display:inline-block;text-decoration:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 18px;font-weight:500;font-size:14px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:40px}
+.stat{border-top:2px solid var(--fg);padding-top:10px}
+.stat b{display:block;font:400 34px/1 "Instrument Serif",Georgia,serif}
+.stat span{font-size:13px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:16px;margin-top:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column}
+.tag{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);font-weight:600}
+.card p{margin:4px 0;font-size:14.5px;color:var(--mut)}
+.card p b{color:var(--fg);font-weight:600}
+.card .links{margin-top:auto;padding-top:16px}
+.card .btn{padding:7px 14px;font-size:13px}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ok);font-weight:600}
+.live:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok)}
+table{width:100%;border-collapse:collapse;margin-top:16px;font-size:14.5px}
+td,th{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);font-weight:600}
+ul.more{columns:2;column-gap:32px;padding-left:18px;color:var(--mut);font-size:14.5px}
+ul.more li{margin-bottom:8px;break-inside:avoid}
+ul.more b{color:var(--fg);font-weight:600}
+@media(max-width:640px){ul.more{columns:1}}
+footer{margin-top:72px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--mut)}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="eyebrow">Moe Khazma · Chief of Staff who builds</div>
+  <h1>Applied AI for leadership operations</h1>
+  <p class="lead">I have spent ten years running the operating rhythm for senior leaders at Barclays: board cycles, budgets, transformation and comms. More recently I started building the tools myself. This repo holds working versions of them, rebuilt on fictional data so anyone can click through.</p>
+  <div class="links">
+    <a class="btn pri" href="#tools">See the tools</a>
+    <a class="btn" href="https://khazma.framer.ai">Full portfolio</a>
+    <a class="btn" href="https://github.com/mk-does-ai/applied-ai-leadership-ops">Source on GitHub</a>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b>£7m</b><span>annual savings from a global spend review I led</span></div>
+    <div class="stat"><b>£80m</b><span>function budget governed as Chief of Staff</span></div>
+    <div class="stat"><b>50 hrs</b><span>of manual reporting cut per month with an automated KPI platform</span></div>
+    <div class="stat"><b>£0.9m</b><span>bank-wide Copilot rollout, from use cases to governance</span></div>
+  </div>
+
+  <h2 id="tools">The tools</h2>
+  <p class="lead">Each one started as a real problem in an executive office. Demos run in the browser with no sign-up.</p>
+
+  <div class="grid">
+    <article class="card">
+      <span class="tag">Governance · Decision-making</span>
+      <h3>Meeting paper hub</h3>
+      <p><b>Problem:</b> board papers arrive late, in several versions, through email chains.</p>
+      <p><b>Built:</b> one controlled version per paper. Papers are pulled in, checked by the CoS office, then approved by the leader. A seven-day view flags any meeting still missing a paper.</p>
+      <p><b>Result at work:</b> the real version moved multi-layer approvals onto one cloud platform and doubled efficiency.</p>
+      <div class="links"><a class="btn pri" href="demos/meeting-paper-hub.html">Open demo</a></div>
+    </article>
+
+    <article class="card">
+      <span class="tag">Operating rhythm · Automation</span>
+      <h3>Executive daily briefing</h3>
+      <p><b>Problem:</b> a leader starts the day stitching together calendar, markets, KPIs and regulator news.</p>
+      <p><b>Built:</b> a workflow that pulls six sources (calendar, market data, KPIs, FCA, Bank of England, competitor news) into one page. Prototyped in n8n, now a free Cloudflare Worker.</p>
+      <p><span class="live">Live endpoint</span></p>
+      <div class="links"><a class="btn pri" href="demos/executive-briefing.html">Run it</a><a class="btn" href="workers/executive-briefing.worker.js">Worker code</a><a class="btn" href="n8n/executive-daily-briefing.json">n8n workflow</a></div>
+    </article>
+
+    <article class="card">
+      <span class="tag">Risk · AI governance</span>
+      <h3>AI risk and control register</h3>
+      <p><b>Problem:</b> teams want to ship AI use cases faster than risk can assess them, and every assessment looks different.</p>
+      <p><b>Built:</b> a register of eight use cases with a four-step assessment, rule-based scoring on seven factors, 23 tiered controls, an approval route, an audit log and export.</p>
+      <p><b>Why it matters:</b> the same pattern I used when setting data governance for a bank-wide Copilot rollout.</p>
+      <div class="links"><a class="btn pri" href="demos/ai-risk-register.html">Open demo</a></div>
+    </article>
+
+    <article class="card">
+      <span class="tag">Content ops · Agents</span>
+      <h3>Self-publishing research pipeline</h3>
+      <p><b>Problem:</b> keeping a leadership audience informed takes hours of reading every week.</p>
+      <p><b>Built:</b> a Claude agent that searches live sources every Monday, writes a 450-word piece with cited sources, checks every link was actually retrieved, and publishes it. One Worker, no servers.</p>
+      <div class="links"><a class="btn pri" href="demos/self-publishing-pipeline.html">See how it works</a><a class="btn" href="workers/ops-leadership-weekly.worker.js">Worker code</a></div>
+    </article>
+  </div>
+
+  <h2>More on the portfolio site</h2>
+  <ul class="more">
+    <li><b>Exec tone of voice and comms emulator.</b> Drafts leadership messages in a set voice, up to 70% faster.</li>
+    <li><b>Horizon scanning for reputation risk.</b> Turns regulatory, legal and market signals into a 48-hour RAG view.</li>
+    <li><b>Strategy and objectives alignment.</b> Traces one sales call up six tiers to a board goal.</li>
+    <li><b>Operations team tracker.</b> Tasks by owner and due date, with automated follow-ups.</li>
+    <li><b>Standard M&amp;A and deal proposals.</b> One format for strategy, return and top risks.</li>
+    <li><b>Employee value proposition dashboard.</b> Checks workforce promises against the numbers.</li>
+    <li><b>Live voice clone.</b> Typed updates read out in my own voice.</li>
+  </ul>
+  <div class="links"><a class="btn" href="https://khazma.framer.ai">Visit khazma.framer.ai</a></div>
+
+  <h2>How I work</h2>
+  <table>
+    <tr><th>What a founding operator needs</th><th>Where I have done it</th></tr>
+    <tr><td>Take a project from idea to running</td><td>Every tool on this page: problem, prototype, deploy, hand-off notes.</td></tr>
+    <tr><td>Operations and finance</td><td>Governed an £80m budget, £6m net savings from workforce redesign, £7m from a spend review.</td></tr>
+    <tr><td>Org design and hiring</td><td>£2m location and span-of-control review; cut degree requirements on 40% of roles.</td></tr>
+    <tr><td>Product and AI</td><td>Led a £0.9m Copilot rollout; build agents with Claude, n8n and Cloudflare Workers.</td></tr>
+    <tr><td>Clear writing</td><td>Started in journalism and comms; ran QBR and board briefing cycles.</td></tr>
+  </table>
+
+  <footer>All demo data is fictional. No client, employer or customer data is used. Built with Claude, n8n and Cloudflare Workers. Hosted on GitHub Pages.</footer>
+</main>
+</body>
+</html>

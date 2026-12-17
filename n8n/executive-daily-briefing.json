@@ -1,0 +1,300 @@
+{
+  "name": "Executive Daily Briefing: Portfolio Demo",
+  "nodes": [
+    {
+      "id": "0b6cd0da-e61c-4f12-a1e3-8a8ccd557779",
+      "name": "Portfolio Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        480
+      ],
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "exec-briefing-demo",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "16718793-2b91-4bf5-8a4b-0b1cadeb688e"
+    },
+    {
+      "id": "ff133d95-ebc1-4d72-992d-58644b8ea3c4",
+      "name": "Generate Executive Calendar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const now = $now;\nconst dateStr = now.toFormat('cccc, dd LLLL yyyy');\nconst pick = (arr, n) => {\n  const copy = arr.slice();\n  const out = [];\n  while (out.length < n && copy.length) {\n    const i = Math.floor(Math.random() * copy.length);\n    out.push(copy.splice(i, 1)[0]);\n  }\n  return out;\n};\nconst pool = [\n  { title: 'ExCo Weekly', duration: 90, category: 'ExCo', priority: 'High' },\n  { title: 'Board Risk Committee', duration: 120, category: 'Board Committee', priority: 'Critical' },\n  { title: 'Board Audit Committee', duration: 90, category: 'Board Committee', priority: 'Critical' },\n  { title: 'Group ALCO (Asset & Liability)', duration: 60, category: 'Committee', priority: 'High' },\n  { title: 'Capital & RWA Steering', duration: 60, category: 'Strategy', priority: 'High' },\n  { title: 'M&A Pipeline Review', duration: 45, category: 'Strategy', priority: 'Medium' },\n  { title: 'Investor Relations Prep', duration: 45, category: 'External', priority: 'Medium' },\n  { title: 'PRA Supervisory Call', duration: 60, category: 'Regulatory', priority: 'Critical' },\n  { title: '1:1 with Group CFO', duration: 30, category: 'Leadership', priority: 'High' },\n  { title: 'Digital & Transformation Steerco', duration: 60, category: 'Strategy', priority: 'Medium' },\n  { title: 'Competitor Landscape Deep-Dive', duration: 45, category: 'Strategy', priority: 'Medium' },\n  { title: 'Regional Heads Sync (APAC/EMEA)', duration: 45, category: 'Leadership', priority: 'Medium' },\n  { title: 'Sustainability & Climate Risk Review', duration: 45, category: 'Strategy', priority: 'Low' },\n  { title: 'Analyst Briefing Dry-Run', duration: 30, category: 'External', priority: 'Medium' },\n];\nconst count = 6 + Math.floor(Math.random() * 3);\nconst chosen = pick(pool, count);\nlet cursor = 7 * 60 + 30;\nconst meetings = chosen.map((m, idx) => {\n  if (idx > 0 && Math.random() < 0.35) {\n    cursor -= 30 + Math.floor(Math.random() * 30);\n  }\n  const start = cursor;\n  const end = start + m.duration;\n  cursor = end + (10 + Math.floor(Math.random() * 40));\n  const fmt = (mins) => String(Math.floor(mins / 60)).padStart(2, '0') + ':' + String(mins % 60).padStart(2, '0');\n  return { title: m.title, category: m.category, priority: m.priority, start: fmt(start), end: fmt(end), startMin: start, endMin: end };\n});\nmeetings.sort((a, b) => a.startMin - b.startMin);\nconst conflicts = [];\nfor (let i = 1; i < meetings.length; i++) {\n  if (meetings[i].startMin < meetings[i - 1].endMin) {\n    conflicts.push({\n      a: meetings[i - 1].title + ' (' + meetings[i - 1].start + '-' + meetings[i - 1].end + ')',\n      b: meetings[i].title + ' (' + meetings[i].start + '-' + meetings[i].end + ')',\n      overlapMinutes: meetings[i - 1].endMin - meetings[i].startMin,\n    });\n  }\n}\nconst boardCommittees = meetings.filter(m => m.category === 'Board Committee' || m.category === 'Regulatory').map(m => m.title + ' @ ' + m.start);\nreturn [{ json: { date: dateStr, meetingCount: meetings.length, meetings, conflicts, boardCommittees } }];\n"
+      }
+    },
+    {
+      "id": "c1945b95-839a-4fa5-a252-6dafce01f2ae",
+      "name": "FCA Regulatory Feed",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        192
+      ],
+      "parameters": {
+        "url": "https://www.fca.org.uk/news/rss.xml"
+      }
+    },
+    {
+      "id": "cd0734bc-cb19-45f4-9570-001a54461965",
+      "name": "PRA Regulatory Feed",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        384
+      ],
+      "parameters": {
+        "url": "https://www.bankofengland.co.uk/rss/news"
+      }
+    },
+    {
+      "id": "2d365e70-4ae8-4d0e-8953-fb33c197403f",
+      "name": "Competitor IR Feed",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        576
+      ],
+      "parameters": {
+        "url": "https://news.google.com/rss/search?q=investment+bank+earnings+when:1d&hl=en-GB&gl=GB&ceid=GB:en"
+      }
+    },
+    {
+      "id": "59e007fa-8ec1-4784-a367-fe3b9746c356",
+      "name": "Market Data API",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        768
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const jitter = (base, spread, dp) => { const v = base + (Math.random() * 2 - 1) * spread; return Number(v.toFixed(dp)); };\nconst pct = () => Number(((Math.random() * 2 - 1) * 0.9).toFixed(2));\nreturn [{ json: {\n  asOf: $now.toISO(),\n  indices: {\n    FTSE100: { last: jitter(8412, 60, 1), chgPct: pct() },\n    SP500: { last: jitter(5623, 40, 1), chgPct: pct() },\n    STOXX600: { last: jitter(519, 4, 1), chgPct: pct() },\n    NIKKEI225: { last: jitter(39120, 300, 0), chgPct: pct() },\n  },\n  rates: { UK10Y: jitter(4.18, 0.08, 2), US10Y: jitter(4.35, 0.08, 2), BUND10Y: jitter(2.61, 0.06, 2), SONIA: 4.45 },\n  fx: { GBPUSD: jitter(1.271, 0.006, 4), EURUSD: jitter(1.084, 0.005, 4), USDJPY: jitter(151.2, 0.8, 2) },\n  commodities: { BrentUSD: jitter(82.4, 1.5, 1), GoldUSD: jitter(2380.5, 20, 1) },\n  headlines: ['US CPI print due 13:30 BST', 'ECB commentary hints at extended pause'],\n} }];\n"
+      }
+    },
+    {
+      "id": "4468e661-0380-49ad-97e4-f2c06241913d",
+      "name": "KPI & Telemetry API",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        960
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const jitter = (base, spread, dp) => { const v = base + (Math.random() * 2 - 1) * spread; return Number(v.toFixed(dp)); };\nconst slaPool = [\n  { system: 'Payments Gateway (CHAPS)', severity: 'P2', detail: 'Latency > SLA in 07:00-07:20 window', status: 'Monitoring' },\n  { system: 'Trade Capture (FX)', severity: 'P3', detail: 'Delayed batch reconciliation', status: 'Resolved' },\n  { system: 'Regulatory Reporting (COREP)', severity: 'P3', detail: 'Feed lag from finance data lake', status: 'Monitoring' },\n];\nconst outagePool = [\n  { system: 'Client Portal (EMEA)', severity: 'P1', detail: 'Intermittent auth failures overnight', status: 'Restored 05:40 BST' },\n  { system: 'Market Data Feed (APAC)', severity: 'P2', detail: 'Vendor failover triggered', status: 'Restored 04:10 BST' },\n];\nconst slaBreaches = slaPool.slice(0, 1 + Math.floor(Math.random() * slaPool.length));\nconst outages = Math.random() < 0.6 ? outagePool.slice(0, 1 + Math.floor(Math.random() * outagePool.length)) : [];\nreturn [{ json: {\n  asOf: $now.toISO(),\n  capital: {\n    CET1_pct: jitter(13.8, 0.3, 1), CET1_target: 13.0,\n    LCR_pct: jitter(142, 5, 0), NSFR_pct: jitter(118, 3, 0),\n    NIM_pct: jitter(1.62, 0.05, 2), RoTE_pct: jitter(12.4, 0.6, 1),\n    RWA_bn: jitter(312.5, 4, 1), leverageRatio_pct: jitter(5.1, 0.15, 1),\n  },\n  liquidity: { HQLA_bn: jitter(118.2, 3, 1), netOutflows_bn: jitter(83.2, 3, 1) },\n  operational: { slaBreaches, outages, cyberAlerts: Math.random() < 0.2 ? 1 : 0 },\n} }];\n"
+      }
+    },
+    {
+      "id": "d142b98b-043a-42df-83ac-cc1bca0b55ad",
+      "name": "Merge All Sources",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        448,
+        416
+      ],
+      "parameters": {
+        "mode": "append",
+        "numberInputs": 6
+      }
+    },
+    {
+      "id": "599f5ac7-fb53-4493-aef4-2478ad18d09d",
+      "name": "Build Executive Brief",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        480
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const cal = $('Generate Executive Calendar').first().json;\nconst fca = $('FCA Regulatory Feed').all().map(i => i.json);\nconst pra = $('PRA Regulatory Feed').all().map(i => i.json);\nconst comp = $('Competitor IR Feed').all().map(i => i.json);\nconst market = $('Market Data API').first().json;\nconst kpi = $('KPI & Telemetry API').first().json;\n\nconst esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\nconst clip = (s, n) => { s = String(s || '').replace(/\\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };\nconst sign = (n) => (n >= 0 ? '+' : '') + n + '%';\nconst chgColor = (n) => (n > 0 ? '#0a7d33' : (n < 0 ? '#c0392b' : '#666'));\nconst prioColor = { Critical: '#c0392b', High: '#d35400', Medium: '#2c7fb8', Low: '#6b7280' };\nconst sevColor = { P1: '#c0392b', P2: '#d35400', P3: '#b7950b' };\nconst badge = (text, bg) => '<span class=\"badge\" style=\"background:' + bg + ';\">' + esc(text) + '</span>';\n\n// --- Section 1: Calendar as stacked meeting cards (no wide table) ---\nconst calCards = cal.meetings.map(m => {\n  const conflicted = cal.conflicts.some(c => c.a.indexOf(m.title) === 0 || c.b.indexOf(m.title) === 0);\n  return '<div class=\"mtg' + (conflicted ? ' mtg-c' : '') + '\">' +\n    '<div class=\"mtg-time\">' + esc(m.start) + '–' + esc(m.end) + '</div>' +\n    '<div class=\"mtg-main\">' +\n      '<div class=\"mtg-title\">' + esc(m.title) + (conflicted ? ' <span class=\"warn\">&#9888;</span>' : '') + '</div>' +\n      '<div class=\"mtg-meta\"><span class=\"mtg-cat\">' + esc(m.category) + '</span>' + badge(m.priority, prioColor[m.priority] || '#6b7280') + '</div>' +\n    '</div>' +\n  '</div>';\n}).join('');\nlet conflictBlock;\nif (cal.conflicts.length) {\n  const items = cal.conflicts.map(c => '<li>' + esc(c.a) + ' <strong style=\"color:#c0392b;\">overlaps</strong> ' + esc(c.b) + ' by ' + c.overlapMinutes + ' min</li>').join('');\n  conflictBlock = '<div class=\"alert alert-bad\"><div class=\"alert-h\">&#9888; ' + cal.conflicts.length + ' scheduling conflict(s) detected</div><ul class=\"tight\">' + items + '</ul></div>';\n} else {\n  conflictBlock = '<div class=\"alert alert-ok\">No scheduling conflicts detected.</div>';\n}\nconst boardBlock = '<div class=\"note\"><strong>Priority Board / Regulatory:</strong> ' + (cal.boardCommittees.length ? esc(cal.boardCommittees.join('; ')) : 'none') + '</div>';\n\n// --- Section 2: Market metrics as responsive grid ---\nconst idx = market.indices;\nconst tile = (label, value, chg) => '<div class=\"tile\">' +\n  '<div class=\"tile-l\">' + esc(label) + '</div>' +\n  '<div class=\"tile-v\">' + esc(value) + '</div>' +\n  (chg == null ? '' : '<div class=\"tile-c\" style=\"color:' + chgColor(chg) + ';\">' + sign(chg) + '</div>') + '</div>';\nconst idxGrid = '<div class=\"grid\">' +\n  tile('FTSE 100', idx.FTSE100.last, idx.FTSE100.chgPct) +\n  tile('S&P 500', idx.SP500.last, idx.SP500.chgPct) +\n  tile('STOXX 600', idx.STOXX600.last, idx.STOXX600.chgPct) +\n  tile('Nikkei 225', idx.NIKKEI225.last, idx.NIKKEI225.chgPct) +\n'</div>';\nconst r = market.rates, fx = market.fx, cm = market.commodities;\nconst ratesLine = '<div class=\"lines\">' +\n  '<div><strong>Rates:</strong> UK 10Y ' + r.UK10Y + '% &nbsp;•&nbsp; US 10Y ' + r.US10Y + '% &nbsp;•&nbsp; Bund 10Y ' + r.BUND10Y + '% &nbsp;•&nbsp; SONIA ' + r.SONIA + '%</div>' +\n  '<div><strong>FX:</strong> GBPUSD ' + fx.GBPUSD + ' &nbsp;•&nbsp; EURUSD ' + fx.EURUSD + ' &nbsp;•&nbsp; USDJPY ' + fx.USDJPY + '</div>' +\n  '<div><strong>Commodities:</strong> Brent $' + cm.BrentUSD + ' &nbsp;•&nbsp; Gold $' + cm.GoldUSD + '</div></div>';\nconst macroWatch = (market.headlines && market.headlines.length) ? '<div class=\"note\"><strong>Macro watch:</strong> ' + esc(market.headlines.join('; ')) + '</div>' : '';\n\nconst regItem = (tag, tagBg, r0) => '<li>' + badge(tag, tagBg) + ' <strong>' + esc(clip(r0.title, 140)) + '</strong>' + (r0.contentSnippet ? '<span class=\"dim\">: ' + esc(clip(r0.contentSnippet, 160)) + '</span>' : '') + '</li>';\nconst regList = '<ul class=\"feed\">' +\n  pra.slice(0, 4).map(x => regItem('PRA', '#34495e', x)).join('') +\n  fca.slice(0, 4).map(x => regItem('FCA', '#2c7fb8', x)).join('') + '</ul>';\nconst compList = '<ul class=\"feed\">' +\n  comp.slice(0, 5).map(x => '<li>' + esc(clip(x.title, 150)) + '</li>').join('') + '</ul>';\n\n// --- Section 3: KPI grid + ops as stacked cards ---\nconst c = kpi.capital;\nconst cet1Delta = Number((c.CET1_pct - c.CET1_target).toFixed(1));\nconst kpiTile = (label, value, note, noteColor) => '<div class=\"tile\">' +\n  '<div class=\"tile-l\">' + esc(label) + '</div>' +\n  '<div class=\"tile-v\">' + esc(value) + '</div>' +\n  (note ? '<div class=\"tile-c\" style=\"color:' + (noteColor || '#666') + ';\">' + esc(note) + '</div>' : '') + '</div>';\nconst kpiGrid = '<div class=\"grid\">' +\n  kpiTile('CET1', c.CET1_pct + '%', sign(cet1Delta) + 'pt vs target', cet1Delta >= 1 ? '#0a7d33' : '#d35400') +\n  kpiTile('LCR', c.LCR_pct + '%', null) +\n  kpiTile('NSFR', c.NSFR_pct + '%', null) +\n  kpiTile('NIM', c.NIM_pct + '%', null) +\n  kpiTile('RoTE', c.RoTE_pct + '%', null) +\n  kpiTile('RWA', '£' + c.RWA_bn + 'bn', null) +\n  kpiTile('Leverage', c.leverageRatio_pct + '%', null) +\n  kpiTile('HQLA', '£' + kpi.liquidity.HQLA_bn + 'bn', 'outflows £' + kpi.liquidity.netOutflows_bn + 'bn') +\n'</div>';\nconst op = kpi.operational;\nconst opCard = (sev, system, detail, status) => '<div class=\"op\">' +\n  '<div class=\"op-h\">' + badge(sev, sevColor[sev] || '#6b7280') + '<span class=\"op-sys\">' + esc(system) + '</span></div>' +\n  '<div class=\"op-d\">' + esc(detail) + '</div>' +\n  '<div class=\"op-s\">' + esc(status) + '</div></div>';\nconst allOps = op.outages.map(o => opCard(o.severity, o.system + ' (OUTAGE)', o.detail, o.status)).concat(op.slaBreaches.map(s => opCard(s.severity, s.system, s.detail, s.status)));\nconst opBlock = allOps.length\n  ? '<div class=\"ops\">' + allOps.join('') + '</div>'\n  : '<div class=\"alert alert-ok\">No overnight outages or SLA breaches.</div>';\nconst cyberBlock = '<div class=\"note\"><strong>Cyber alerts:</strong> ' + (op.cyberAlerts > 0 ? badge(op.cyberAlerts + ' active', '#c0392b') : badge('0', '#0a7d33')) + '</div>';\n\n// --- Priority actions ---\nconst actions = [];\nif (cal.conflicts.length) actions.push('Resolve ' + cal.conflicts.length + ' calendar conflict(s) with EA before 08:00.');\nif (cal.boardCommittees.length) actions.push('Confirm pre-reads for: ' + cal.boardCommittees.join('; ') + '.');\nif (cet1Delta < 1.0) actions.push('Escalate CET1 headroom (' + sign(cet1Delta) + 'pt vs target) to ALCO.');\nif (op.outages.length) actions.push('Obtain RCA/status on ' + op.outages.map(o => o.system).join(', ') + ' from Group Ops.');\nif (op.cyberAlerts > 0) actions.push('Review overnight cyber alert with CISO.');\nactions.push('Note market moves and any PRA/FCA actions ahead of ExCo.');\nconst actionList = '<ol class=\"actions\">' + actions.slice(0, 5).map(a => '<li>' + esc(a) + '</li>').join('') + '</ol>';\n\nconst section = (num, title, body) => '<section class=\"sec\"><div class=\"sec-h\"><span class=\"sec-n\">' + num + '</span><span class=\"sec-t\">' + esc(title) + '</span></div>' + body + '</section>';\n\nconst css = 'html,body{margin:0;padding:0}' +\n  '*{box-sizing:border-box}' +\n  'body{background:#fff;color:#1a1a1a;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;word-wrap:break-word;overflow-wrap:anywhere}' +\n  '.doc{max-width:760px;margin:0 auto;padding:0 0 24px}' +\n  '.hero{background:#0b2e4f;padding:22px 20px}' +\n  '.hero .k{font-size:11px;letter-spacing:.12em;color:#8fb3d6;text-transform:uppercase}' +\n  '.hero .t{font-size:20px;font-weight:800;color:#fff;margin-top:4px}' +\n  '.hero .d{font-size:13px;color:#c9d8e8;margin-top:4px}' +\n  '.sec{padding:0 20px;margin-top:22px}' +\n  '.sec-h{display:flex;align-items:center;gap:8px;margin-bottom:10px}' +\n  '.sec-n{flex:0 0 auto;width:24px;height:24px;line-height:24px;text-align:center;background:#0b2e4f;color:#fff;border-radius:50%;font-size:13px;font-weight:700}' +\n  '.sec-t{font-size:16px;font-weight:700;color:#0b2e4f}' +\n  '.badge{display:inline-block;padding:2px 8px;border-radius:10px;color:#fff;font-size:11px;font-weight:600;line-height:1.6;white-space:nowrap}' +\n  '.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}' +\n  '.tile{border:1px solid #eee;border-radius:8px;background:#fafafa;padding:10px 12px}' +\n  '.tile-l{font-size:11px;color:#777;text-transform:uppercase;letter-spacing:.04em}' +\n  '.tile-v{font-size:17px;font-weight:700;color:#111;font-variant-numeric:tabular-nums}' +\n  '.tile-c{font-size:12px;font-weight:600}' +\n  '.mtg{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:1px solid #eee;border-radius:8px;margin-bottom:8px}' +\n  '.mtg-c{background:#fdf2f2;border-color:#f3c5c5}' +\n  '.mtg-time{flex:0 0 auto;font-variant-numeric:tabular-nums;font-weight:700;color:#0b2e4f;font-size:13px;min-width:96px}' +\n  '.mtg-main{flex:1 1 auto;min-width:0}' +\n  '.mtg-title{font-weight:600;color:#111;font-size:14px;line-height:1.35}' +\n  '.mtg-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:5px}' +\n  '.mtg-cat{font-size:12px;color:#666}' +\n  '.warn{color:#c0392b}' +\n  '.alert{margin-top:12px;padding:10px 14px;border-radius:6px;font-size:13px}' +\n  '.alert-bad{background:#fdf2f2;border-left:4px solid #c0392b}' +\n  '.alert-ok{background:#f0f9f2;border-left:4px solid #0a7d33;color:#0a7d33;font-weight:600}' +\n  '.alert-h{font-weight:700;color:#c0392b;margin-bottom:4px}' +\n  '.tight{margin:0;padding-left:18px;color:#333}' +\n  '.note{margin-top:10px;font-size:13px;color:#333}' +\n  '.lines{margin-top:12px;font-size:13px;color:#333;line-height:1.7}' +\n  '.lines div{margin:2px 0}' +\n  '.subh{margin-top:16px;font-size:13px;font-weight:700;color:#0b2e4f}' +\n  '.feed{margin:8px 0 0;padding-left:0;list-style:none}' +\n  '.feed li{margin:8px 0;font-size:13px;line-height:1.5;color:#333}' +\n  '.dim{color:#666}' +\n  '.ops{margin-top:10px;display:flex;flex-direction:column;gap:8px}' +\n  '.op{border:1px solid #eee;border-radius:8px;padding:10px 12px;background:#fff}' +\n  '.op-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}' +\n  '.op-sys{font-weight:700;color:#111;font-size:14px}' +\n  '.op-d{font-size:13px;color:#555;margin-top:4px}' +\n  '.op-s{font-size:12px;color:#888;margin-top:2px}' +\n  '.actions{margin:8px 0 0;padding-left:20px}' +\n  '.actions li{margin:6px 0;font-size:13px;color:#333;line-height:1.5}' +\n  '.foot{margin-top:24px;padding:16px 20px 0;border-top:1px solid #eee;font-size:11px;color:#9aa5b1;line-height:1.6}' +\n  '@media (max-width:480px){.mtg{flex-direction:column;gap:4px}.mtg-time{min-width:0}.hero .t{font-size:18px}}';\n\nconst html = '<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Executive Daily Briefing</title><style>' + css + '</style></head>' +\n'<body><div class=\"doc\">' +\n'<div class=\"hero\"><div class=\"k\">Group Strategy Coordinator</div><div class=\"t\">Executive Daily Briefing</div><div class=\"d\">' + esc(cal.date) + ' &nbsp;·&nbsp; 07:00 BST</div></div>' +\nsection('1', 'Calendar & Committee Overlays', '<div class=\"note\" style=\"margin-top:0;\">' + cal.meetingCount + ' scheduled items</div>' + calCards + conflictBlock + boardBlock) +\nsection('2', 'Macro, Regulatory & Competitor Intel', idxGrid + ratesLine + macroWatch + '<div class=\"subh\">PRA / FCA developments</div>' + regList + '<div class=\"subh\">Competitor intel</div>' + compList) +\nsection('3', 'Balance Sheet & Operational Telemetry', kpiGrid + opBlock + cyberBlock) +\nsection('&#9733;', 'Priority Actions', actionList) +\n'<div class=\"foot\">Live demo, regenerated on every page load. Calendar, market data &amp; internal KPIs are illustrative; PRA/FCA &amp; competitor items are live RSS. Built with n8n by Khazma.</div>' +\n'</div></body></html>';\n\nreturn [{ json: { briefingDate: cal.date, html } }];\n"
+      }
+    },
+    {
+      "id": "8050a5db-1cc9-4f9c-9204-a47a40800a41",
+      "name": "Respond With HTML",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        896,
+        480
+      ],
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              },
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              },
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Portfolio Webhook": {
+      "main": [
+        [
+          {
+            "node": "Generate Executive Calendar",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "FCA Regulatory Feed",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "PRA Regulatory Feed",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Competitor IR Feed",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Market Data API",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "KPI & Telemetry API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Executive Calendar": {
+      "main": [
+        [
+          {
+            "node": "Merge All Sources",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "FCA Regulatory Feed": {
+      "main": [
+        [
+          {
+            "node": "Merge All Sources",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "PRA Regulatory Feed": {
+      "main": [
+        [
+          {
+            "node": "Merge All Sources",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Competitor IR Feed": {
+      "main": [
+        [
+          {
+            "node": "Merge All Sources",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Market Data API": {
+      "main": [
+        [
+          {
+            "node": "Merge All Sources",
+            "type": "main",
+            "index": 4
+          }
+        ]
+      ]
+    },
+    "KPI & Telemetry API": {
+      "main": [
+        [
+          {
+            "node": "Merge All Sources",
+            "type": "main",
+            "index": 5
+          }
+        ]
+      ]
+    },
+    "Merge All Sources": {
+      "main": [
+        [
+          {
+            "node": "Build Executive Brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Executive Brief": {
+      "main": [
+        [
+          {
+            "node": "Respond With HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "pinData": {},
+  "triggerCount": 1,
+  "meta": null
+}

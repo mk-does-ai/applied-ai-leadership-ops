@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Risk &amp; Control Register (sandbox)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--canvas:#eceff3;--surf:#fff;--line:#d8dde4;--line2:#e8ebf0;--tx:#1b2430;--mut:#5d6877;--rail:#171a21;--railtx:#a9b2bf;--acc:#0f766e;--accbg:#e4f3f0;--acc2:#0b5e57;
+--low:#2f7d4a;--lowbg:#e6f3ea;--mod:#8a6100;--modbg:#fbf0cf;--high:#bf4a0c;--highbg:#fde9db;--crit:#b42318;--critbg:#fde4e1}
+*{box-sizing:border-box}
+html,body{margin:0;background:transparent}
+body{font:13px/1.45 'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--tx);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+.mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-size:12px}
+.app{position:relative;display:grid;grid-template-columns:200px minmax(0,1fr);grid-template-rows:48px 26px minmax(0,1fr) 28px;grid-template-areas:"top top" "env env" "rail main" "foot foot";width:100%;max-width:1280px;height:780px;margin:0 auto;background:var(--canvas);border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 8px 30px rgba(20,30,50,.12)}
+.top{grid-area:top;background:var(--surf);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 14px;min-width:0}
+.brand{display:flex;align-items:center;gap:9px;min-width:0;white-space:nowrap}
+.brand b{font-weight:600;font-size:13px}.brand span{color:var(--mut)}
+.brand i{width:1px;height:20px;background:var(--line)}
+.search{flex:1;max-width:420px;margin-left:auto;position:relative}
+.app .search input[type=text]{width:100%;height:30px;border:1px solid var(--line);border-radius:6px;padding:0 10px 0 30px!important;background:#f6f8fa;font:inherit;outline:none}
+.search input:focus{border-color:var(--acc);background:#fff}
+.search svg{position:absolute;left:9px;top:8px;width:14px;height:14px;stroke:var(--mut)}
+.tright{display:flex;align-items:center;gap:12px;margin-left:auto}
+.search+.tright{margin-left:0}
+.pill{font-size:10.5px;font-weight:600;letter-spacing:.06em;color:#7a4b00;background:#ffe9b8;border:1px solid #f2cf7a;border-radius:3px;padding:2px 7px;white-space:nowrap}
+.bell{position:relative;background:none;border:0;padding:4px;display:grid;place-items:center}
+.bell svg{width:18px;height:18px;stroke:var(--mut)}
+.bell em{position:absolute;top:-1px;right:-2px;background:var(--crit);color:#fff;font:600 10px/14px 'IBM Plex Sans';min-width:15px;text-align:center;border-radius:8px;padding:0 3px;font-style:normal}
+.avatar{width:28px;height:28px;border-radius:50%;background:var(--acc2);color:#fff;display:grid;place-items:center;font-weight:600;font-size:11px}
+.env{grid-area:env;background:#fff7e0;border-bottom:1px solid #f0dca0;color:#6b4a00;font-size:11.5px;display:flex;align-items:center;padding:0 14px;gap:8px;white-space:nowrap;overflow:hidden}
+.env b{font-weight:600;letter-spacing:.04em}
+.rail{grid-area:rail;background:var(--rail);color:var(--railtx);padding:10px 0;display:flex;flex-direction:column;gap:2px;overflow:auto}
+.rail .sec{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#6c7684;padding:10px 16px 4px}
+.nav{display:flex;align-items:center;gap:10px;margin:0 8px;padding:8px 10px;border-radius:6px;background:none;border:0;text-align:left;color:inherit;width:calc(100% - 16px)}
+.nav svg{width:16px;height:16px;stroke:currentColor;flex:none}
+.nav:hover{background:#232833;color:#fff}
+.nav.on{background:var(--acc);color:#fff}
+.nav .n{margin-left:auto;background:#2b313d;color:#cfd6e0;border-radius:9px;font-size:10.5px;padding:0 6px;line-height:16px}
+.nav.on .n{background:rgba(255,255,255,.22)}
+.main{grid-area:main;overflow:auto;padding:18px 20px 24px;min-width:0}
+.foot{grid-area:foot;background:var(--surf);border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 14px;color:var(--mut);font-size:11px;gap:10px;white-space:nowrap;overflow:hidden}
+.ph{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.ph h1{font-size:19px;font-weight:600;margin:0;letter-spacing:-.01em}
+.ph p{margin:2px 0 0;color:var(--mut)}
+.ph .sp{margin-left:auto;display:flex;gap:8px;align-items:center}
+.crumb{font-size:11.5px;color:var(--mut);margin-bottom:4px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:8px}
+.card>h3,.ch{margin:0;padding:11px 14px;font-size:12px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:#3b4656;border-bottom:1px solid var(--line2);display:flex;align-items:center;gap:8px}
+.ch .sp{margin-left:auto;display:flex;gap:6px;text-transform:none;letter-spacing:0}
+.cb{padding:14px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.kpi{background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:12px 14px;border-left:3px solid var(--acc)}
+.kpi .l{font-size:11.5px;color:var(--mut)}
+.kpi .v{font-size:26px;font-weight:600;letter-spacing:-.02em;line-height:1.15;margin-top:2px}
+.kpi .s{font-size:11.5px;color:var(--mut)}
+.kpi.k2{border-left-color:var(--crit)}.kpi.k3{border-left-color:#b7791f}.kpi.k4{border-left-color:var(--low)}
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px}
+.btn{height:30px;padding:0 12px;border-radius:6px;border:1px solid var(--line);background:#fff;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{background:#f4f6f8}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn.pri:hover{background:var(--acc2)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.sm{height:26px;padding:0 9px;font-size:12px}
+.btn svg{width:14px;height:14px;stroke:currentColor}
+.chip{display:inline-block;padding:1px 7px;border-radius:3px;font-size:11px;font-weight:600;border:1px solid;white-space:nowrap;line-height:1.5}
+.t0{--c:var(--low);--cb:var(--lowbg)}.t1{--c:var(--mod);--cb:var(--modbg)}.t2{--c:var(--high);--cb:var(--highbg)}.t3{--c:var(--crit);--cb:var(--critbg)}
+.chip.t0,.chip.t1,.chip.t2,.chip.t3{color:var(--c);background:var(--cb);border-color:color-mix(in srgb,var(--c) 35%,#fff)}
+.st-ok{color:var(--low);background:var(--lowbg);border-color:#b8dcc4}.st-cond{color:var(--mod);background:var(--modbg);border-color:#ecd58b}
+.st-rev{color:#1d4f91;background:#e3eefb;border-color:#b6cfee}.st-ret{color:var(--crit);background:var(--critbg);border-color:#f0b8b2}
+.tw{overflow:auto;max-width:100%}
+table{border-collapse:collapse;width:100%}
+th{position:sticky;top:0;background:#f6f8fa;text-align:left;font-size:11px;font-weight:600;color:#4a5565;text-transform:uppercase;letter-spacing:.04em;padding:8px 12px;border-bottom:1px solid var(--line);white-space:nowrap;user-select:none}
+th.s{cursor:pointer}th.s:hover{color:var(--tx)}
+td{padding:9px 12px;border-bottom:1px solid var(--line2);vertical-align:top}
+tr.row{cursor:pointer}tr.row:hover td{background:#f5faf9}
+td .sub{color:var(--mut);font-size:11.5px}
+.toolbar{display:flex;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line2);flex-wrap:wrap}
+.toolbar .cnt{margin-left:auto;color:var(--mut);font-size:12px}
+select,input[type=text]{height:30px;border:1px solid var(--line);border-radius:6px;padding:0 9px;background:#fff;font:inherit;color:var(--tx);min-width:0}
+select:focus,input:focus{outline:2px solid color-mix(in srgb,var(--acc) 40%,transparent);border-color:var(--acc)}
+.bars .r{display:grid;grid-template-columns:minmax(0,150px) 1fr 74px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line2)}
+.bars .r:last-child{border:0}
+.bars .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
+.bars .bb{display:flex;flex-direction:column;gap:3px}
+.bar{height:6px;background:#e7eaef;border-radius:3px;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--c)}
+.bar.r2 i{opacity:.45}
+.bars .nn{font-size:11.5px;color:var(--mut);text-align:right;font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:12px;font-size:11.5px;color:var(--mut);flex-wrap:wrap;margin-bottom:6px}
+.legend b{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;background:var(--c);vertical-align:-1px}
+.stack{display:flex;height:22px;border-radius:4px;overflow:hidden;margin:6px 0 10px;background:#e7eaef}
+.stack i{background:var(--c);display:grid;place-items:center;color:#fff;font:600 11px/1 'IBM Plex Sans';font-style:normal}
+.att{list-style:none;margin:0;padding:0}
+.att li{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line2);cursor:pointer;align-items:flex-start}
+.att li:last-child{border:0}.att li:hover{background:#f5faf9}
+.att .d{flex:1;min-width:0}.att .d b{font-weight:500;display:block}.att .d span{color:var(--mut);font-size:11.5px}
+.steps{display:flex;gap:0;margin-bottom:14px;border:1px solid var(--line);border-radius:8px;background:#fff;overflow:hidden}
+.steps button{flex:1;display:flex;align-items:center;gap:8px;padding:10px 12px;background:#fff;border:0;border-right:1px solid var(--line2);text-align:left;color:var(--mut);min-width:0}
+.steps button:last-child{border:0}
+.steps .n{width:20px;height:20px;border-radius:50%;border:1.5px solid #b8c0cc;display:grid;place-items:center;font-size:11px;font-weight:600;flex:none}
+.steps .on{color:var(--tx);background:var(--accbg);font-weight:500}.steps .on .n{background:var(--acc);border-color:var(--acc);color:#fff}
+.steps .ok .n{background:var(--acc);border-color:var(--acc);color:#fff}
+.steps span.t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wiz{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:12px;align-items:start}
+.fld{margin-bottom:14px}
+.fld>label,.lbl{display:block;font-weight:600;font-size:12.5px;margin-bottom:6px}
+.fld .hint{color:var(--mut);font-size:11.5px;margin:-3px 0 6px}
+.fld input[type=text],.fld select{width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.opt{text-align:left;background:#fff;border:1px solid var(--line);border-radius:6px;padding:9px 11px;position:relative;min-width:0}
+.opt:hover{border-color:#aab4c0}
+.opt.sel{border-color:var(--acc);background:var(--accbg);box-shadow:inset 0 0 0 1px var(--acc)}
+.opt b{display:block;font-weight:600;font-size:12.5px;padding-right:38px}
+.opt span{display:block;color:var(--mut);font-size:11.5px;margin-top:1px}
+.opt em{position:absolute;right:9px;top:8px;font:500 10.5px 'IBM Plex Mono',monospace;color:var(--mut);font-style:normal}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.cx{border:1px solid var(--line);border-radius:16px;background:#fff;padding:5px 13px;font-weight:500}
+.cx.sel{background:var(--acc);border-color:var(--acc);color:#fff}
+.live{position:sticky;top:0}
+.score{display:flex;align-items:flex-end;gap:10px;margin-bottom:8px}
+.score .big{font-size:40px;font-weight:600;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.score .of{color:var(--mut);padding-bottom:5px}
+.meter{position:relative;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--lowbg) 0 30%,var(--modbg) 30% 50%,var(--highbg) 50% 70%,var(--critbg) 70% 100%);border:1px solid var(--line)}
+.meter i{position:absolute;top:-4px;width:3px;height:18px;border-radius:2px;background:#1b2430;transform:translateX(-1px);transition:left .25s}
+.meter u{position:absolute;top:-3px;width:3px;height:16px;border-radius:2px;background:var(--acc);opacity:.85;transform:translateX(-1px);transition:left .25s}
+.mlab{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mut);margin-top:3px}
+.wnav{display:flex;justify-content:space-between;margin-top:14px;gap:8px}
+.banner{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:8px;border:1px solid;margin-bottom:12px}
+.banner b{font-size:14px;display:block}.banner p{margin:2px 0 0}
+.bn-ok{background:var(--lowbg);border-color:#b8dcc4}.bn-cond{background:var(--modbg);border-color:#ecd58b}.bn-ret{background:var(--critbg);border-color:#f0b8b2}
+.res{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;align-items:start}
+.stk{display:flex;flex-direction:column;gap:12px;min-width:0}
+.sg{display:inline-flex;border:1px solid var(--line);border-radius:5px;overflow:hidden}
+.sg button{border:0;border-right:1px solid var(--line);background:#fff;padding:3px 9px;font-size:11.5px;color:var(--mut)}
+.sg button:last-child{border:0}
+.sg button.on.n0{background:#eef0f3;color:var(--tx);font-weight:600}.sg button.on.n1{background:var(--modbg);color:var(--mod);font-weight:600}.sg button.on.n2{background:var(--lowbg);color:var(--low);font-weight:600}
+.lv{font-size:10.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}.lv.m{color:var(--crit)}.lv.r{color:var(--mut)}
+.chain{list-style:none;margin:0;padding:0}
+.chain li{display:flex;gap:10px;padding:7px 0;position:relative}
+.chain li:before{content:'';position:absolute;left:8px;top:25px;bottom:-7px;width:1px;background:var(--line)}
+.chain li:last-child:before{display:none}
+.chain .dot{width:17px;height:17px;border-radius:50%;border:1.5px solid #b8c0cc;background:#fff;flex:none;margin-top:1px;display:grid;place-items:center;font-size:10px;color:#fff}
+.chain .done .dot{background:var(--low);border-color:var(--low)}
+.chain .cur .dot{border-color:var(--acc);box-shadow:0 0 0 3px var(--accbg)}
+.chain .ret .dot{background:var(--crit);border-color:var(--crit)}
+.chain b{font-weight:500;display:block}.chain span{color:var(--mut);font-size:11.5px}
+.regs{list-style:none;margin:0;padding:0}
+.regs li{display:flex;gap:10px;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line2)}
+.regs li:last-child{border:0}.regs b{font-weight:600}.regs span{display:block;color:var(--mut);font-size:11.5px}
+.fl{font-size:10.5px;font-weight:600;white-space:nowrap;height:fit-content;padding:1px 6px;border-radius:3px}
+.fl1{background:#e3eefb;color:#1d4f91}.fl2{background:var(--modbg);color:var(--mod)}.fl3{background:var(--critbg);color:var(--crit)}
+.rules{margin:0;padding:0;list-style:none}.rules li{padding:8px 10px;border-radius:6px;background:var(--highbg);border:1px solid #f1cdb3;margin-bottom:6px;font-size:12.5px}
+.rules li b{font-family:'IBM Plex Mono',monospace;font-size:11.5px;margin-right:6px}
+.fw{display:inline-block;font-size:10.5px;border:1px solid var(--line);border-radius:3px;padding:0 5px;margin:0 3px 3px 0;color:#4a5565;background:#f6f8fa}
+.scrim{position:absolute;inset:0;background:rgba(15,20,30,.38);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:absolute;top:0;right:0;bottom:0;width:min(620px,100%);background:var(--canvas);z-index:21;transform:translateX(102%);transition:transform .25s;box-shadow:-10px 0 30px rgba(0,0,0,.18);display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.dh{background:#fff;border-bottom:1px solid var(--line);padding:14px 16px;display:flex;gap:10px;align-items:flex-start}
+.dh h2{font-size:16px;margin:2px 0 0;font-weight:600}
+.dh .x{margin-left:auto;background:none;border:0;font-size:20px;line-height:1;color:var(--mut)}
+.db{flex:1;overflow:auto;padding:14px 16px 24px;display:flex;flex-direction:column;gap:12px}
+.dl{display:grid;grid-template-columns:130px 1fr;gap:6px 12px;margin:0}
+.dl dt{color:var(--mut)}.dl dd{margin:0}
+.toast{position:absolute;right:16px;bottom:42px;background:#1b2430;color:#fff;padding:10px 14px;border-radius:6px;z-index:30;box-shadow:0 6px 20px rgba(0,0,0,.25);transform:translateY(20px);opacity:0;transition:.25s;pointer-events:none;max-width:320px}
+.toast.on{transform:none;opacity:1}
+.bsel{display:flex;gap:6px;align-items:center}
+.empty{padding:30px;text-align:center;color:var(--mut)}
+@media(max-width:980px){.wiz,.res,.cols{grid-template-columns:minmax(0,1fr)}.live{position:static}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.app{grid-template-columns:52px minmax(0,1fr)}.nav{justify-content:center;padding:9px 0;margin:0 6px;width:calc(100% - 12px)}.nav span,.nav .n,.rail .sec{display:none}
+ .brand span,.brand i,.pill{display:none}.main{padding:14px 12px 20px}.two{grid-template-columns:1fr}.steps .t{display:none}.steps button{justify-content:center}
+ .bars .r{grid-template-columns:90px 1fr 56px}.foot span:last-child{display:none}.dl{grid-template-columns:100px 1fr}.env{font-size:10.5px}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top">
+    <div class="brand"><svg width="22" height="22" viewBox="0 0 22 22"><rect x="1" y="1" width="9" height="9" rx="2" fill="#0f766e"/><rect x="12" y="1" width="9" height="9" rx="2" fill="#0f766e" opacity=".55"/><rect x="1" y="12" width="9" height="9" rx="2" fill="#0f766e" opacity=".55"/><rect x="12" y="12" width="9" height="9" rx="2" fill="#0f766e" opacity=".25"/></svg><b>Halden Group</b><i></i><span>AI Risk &amp; Control Register</span></div>
+    <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="gs" type="text" placeholder="Search use cases, owners, controls" aria-label="Search"></div>
+    <div class="tright"><span class="pill">SANDBOX</span><button class="bell" data-a="bell" aria-label="Pending approvals"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0112 0c0 7 3 8 3 8H3s3-1 3-8M10 21a2 2 0 004 0"/></svg><em id="bellc">0</em></button><div class="avatar" title="M. Khazma, Reviewer">MK</div></div>
+  </header>
+  <div class="env"><b>SANDBOX ENVIRONMENT</b> Fictional bank and data. Scoring rules are illustrative.</div>
+  <nav class="rail" aria-label="Main">
+    <div class="sec">Workspace</div>
+    <button class="nav" data-a="nav" data-v="overview"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v4h-7zM14 11h7v10h-7zM3 14h7v7H3z"/></svg><span>Overview</span></button>
+    <button class="nav" data-a="nav" data-v="register"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span>Use case register</span><em class="n" id="nreg">0</em></button>
+    <button class="nav" data-a="nav" data-v="new"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg><span>New assessment</span></button>
+    <div class="sec">Governance</div>
+    <button class="nav" data-a="nav" data-v="controls"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Control library</span></button>
+    <button class="nav" data-a="nav" data-v="audit"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Audit log</span></button>
+  </nav>
+  <main class="main" id="main"></main>
+  <footer class="foot"><span>Release 4.2 · Region: Global · Fictional demonstration data</span><span>Illustrative only. Not legal or regulatory advice.</span></footer>
+  <div class="scrim" id="scrim" data-a="close"></div>
+  <aside class="drawer" id="drawer" aria-label="Use case detail"></aside>
+  <div class="toast" id="toast" role="status"></div>
+</div>
+<script>
+// ===== ENGINE: deterministic, transparent, no network =====
+const TIERS=['Low','Moderate','High','Critical'];
+const THRESH=[30,50,70];
+const tierOf=s=>s<THRESH[0]?0:s<THRESH[1]?1:s<THRESH[2]?2:3;
+const FACTORS=[
+ {k:'affected',t:'Who is affected',o:{internal:['Internal staff only','Employees use the output',4],institutional:['Institutional clients','Corporate and wholesale clients',10],retail:['Retail customers','Individuals and small businesses',18],market:['Markets or regulators','Trading, market-facing or regulatory outputs',14]}},
+ {k:'decision',t:'Role in decisions',o:{advisory:['Advisory only','A person decides; AI informs',3],approve:['Human approves','AI proposes; a person reviews each output',8],auto:['Autonomous','AI acts without per-case review',20]}},
+ {k:'data',t:'Data sensitivity',o:{public:['Public','Published information only',0],internal:['Internal','Non-public, non-personal bank data',4],confidential:['Confidential','Client or personal data',10],restricted:['Restricted','Special-category data, MNPI or credentials',16]}},
+ {k:'model',t:'Model origin',o:{vendor_api:['Third-party hosted model','External LLM or ML service via API',10],embedded:['Vendor product with embedded AI','A SaaS feature the bank does not control',9],self_hosted:['Self-hosted open-weights model','Runs inside the bank environment',7],inhouse:['In-house statistical or ML model','Built and validated by the bank',5]}},
+ {k:'outcome',t:'Customer financial outcome',o:{none:['None','No effect on customers\' finances',0],indirect:['Indirect','Informs service, prioritisation or monitoring',6],direct:['Direct','Credit, pricing, access, blocking or claims',18]}},
+ {k:'scale',t:'Volume',o:{low:['Under 1,000 a month','Limited exposure',2],mid:['1,000 to 100,000 a month','Moderate exposure',6],high:['Over 100,000 a month','Large-scale exposure',12]}}
+];
+const JUR={UK:2,EU:3,US:3,APAC:3};
+const DEFAULT={affected:'internal',decision:'advisory',data:'internal',model:'vendor_api',outcome:'none',scale:'mid',juris:['UK']};
+const isLLM=a=>['vendor_api','self_hosted','embedded'].includes(a.model);
+const isVendor=a=>['vendor_api','embedded'].includes(a.model);
+const dataHi=a=>['confidential','restricted'].includes(a.data);
+const has=(a,j)=>a.juris.includes(j);
+const RULES=[
+ {id:'R1',min:2,when:a=>a.decision==='auto'&&a.outcome==='direct',txt:'Autonomous action with direct customer financial impact: minimum tier High, Risk Committee sign-off required.'},
+ {id:'R2',min:2,when:a=>a.data==='restricted'&&isVendor(a),txt:'Restricted data processed by a third-party model: minimum tier High.'},
+ {id:'R3',min:2,when:a=>a.affected==='retail'&&a.outcome==='direct',txt:'Direct financial outcome for retail customers: minimum tier High.'},
+ {id:'R4',min:1,when:a=>a.decision==='auto',txt:'Autonomous decisions are never rated below Moderate.'}
+];
+// r(a,tier) -> 0 not applicable, 1 recommended, 2 mandatory
+const CONTROLS=[
+ {id:'GOV-01',cat:'Governance',n:'Accountable executive named',d:'A named senior manager is accountable for the use case and its outcomes.',w:'All use cases',fw:['SM&CR'],r:()=>2},
+ {id:'GOV-02',cat:'Governance',n:'Use case registered, scoped and risk-tiered',d:'Entry in the register with purpose, owner, data, model and tier.',w:'All use cases',fw:['Internal policy'],r:()=>2},
+ {id:'GOV-03',cat:'Governance',n:'AI & Model Risk Committee approval',d:'Committee reviews the assessment and approves, conditions or rejects.',w:'Tier High or Critical',fw:['SS1/23','SR 11-7'],r:(a,t)=>t>=2?2:0},
+ {id:'GOV-04',cat:'Governance',n:'Periodic review scheduled',d:'Annual review; six-monthly for Critical.',w:'All use cases',fw:['SS1/23'],r:(a,t)=>t>=1?2:1},
+ {id:'DAT-01',cat:'Data',n:'Data classification and lawful basis confirmed',d:'Data owner confirms classification, purpose limitation and legal basis.',w:'Any non-public data',fw:['UK GDPR','EU GDPR'],r:a=>dataHi(a)?2:(a.data==='internal'?1:0)},
+ {id:'DAT-02',cat:'Data',n:'Data protection impact assessment',d:'DPIA completed and signed off by the Data Protection Officer.',w:'Personal data, retail or restricted',fw:['UK GDPR','EU GDPR'],r:a=>dataHi(a)&&(a.affected==='retail'||a.data==='restricted')?2:(dataHi(a)?1:0)},
+ {id:'DAT-03',cat:'Data',n:'Vendor data-use limits in contract',d:'No training on bank data, defined retention, deletion on exit.',w:'Third-party models',fw:['SS2/21','DORA'],r:(a,t)=>isVendor(a)?((dataHi(a)||t>=2)?2:1):0},
+ {id:'DAT-04',cat:'Data',n:'Cross-border transfer and residency assessment',d:'Where data and processing sit is documented and approved.',w:'Two or more jurisdictions',fw:['UK GDPR','EU GDPR'],r:(a,t)=>a.juris.length>=2?((dataHi(a)&&t>=2)?2:1):0},
+ {id:'MOD-01',cat:'Model',n:'Independent validation or vendor assurance',d:'Second-line validation of design, data and performance.',w:'Tier Moderate and above',fw:['SS1/23','SR 11-7'],r:(a,t)=>t>=2?2:(t===1?1:0)},
+ {id:'MOD-02',cat:'Model',n:'Fairness and customer-outcome testing',d:'Tested for disparate outcomes across customer groups.',w:'Customer financial impact',fw:['Consumer Duty','MAS FEAT'],r:a=>a.outcome==='none'?0:(a.affected==='retail'?2:1)},
+ {id:'MOD-03',cat:'Model',n:'Output quality and hallucination testing',d:'Representative test set, error thresholds and sign-off criteria.',w:'Language-model use cases',fw:['SS1/23'],r:(a,t)=>isLLM(a)?(t>=2?2:1):0},
+ {id:'MOD-04',cat:'Model',n:'Prompt-injection and misuse testing',d:'Adversarial testing before go-live and after material change.',w:'Language models with sensitive data or autonomy',fw:['Info-sec policy'],r:(a,t)=>isLLM(a)?((dataHi(a)||a.decision==='auto')&&t>=2?2:1):0},
+ {id:'OVR-01',cat:'Oversight',n:'Human review before action',d:'A trained person reviews each output before it is used.',w:'Human-approves use cases',fw:['EU AI Act','UK GDPR'],r:(a,t)=>a.decision==='approve'?(t>=1?2:1):0},
+ {id:'OVR-02',cat:'Oversight',n:'Kill switch and human override',d:'Operations can stop or override the system immediately.',w:'Autonomous use cases',fw:['EU AI Act','SS1/23'],r:a=>a.decision==='auto'?2:0},
+ {id:'OVR-03',cat:'Oversight',n:'AI-generated content disclosure',d:'Customers are told when content is AI-generated.',w:'Customer-facing language models',fw:['EU AI Act','Consumer Duty'],r:a=>a.affected==='retail'?(isLLM(a)?2:1):0},
+ {id:'OVR-04',cat:'Oversight',n:'Customer explanation and contestability route',d:'Customers can ask for an explanation and a human review.',w:'Direct financial outcome',fw:['UK GDPR','EU GDPR','ECOA'],r:a=>a.outcome==='direct'?2:0},
+ {id:'SEC-01',cat:'Security',n:'Access control and least privilege',d:'Role-based access, joiner-mover-leaver, privileged access reviews.',w:'Tier Moderate and above',fw:['Info-sec policy'],r:(a,t)=>t>=2?2:1},
+ {id:'SEC-02',cat:'Security',n:'Logging and audit-trail retention',d:'Inputs, outputs and overrides retained for the required period.',w:'All use cases',fw:['SS1/23','EU AI Act'],r:(a,t)=>t>=1?2:1},
+ {id:'OPS-01',cat:'Operations',n:'Monitoring, drift and incident thresholds',d:'Live monitoring with defined thresholds and escalation.',w:'Tier Moderate and above',fw:['SS1/23','SR 11-7'],r:(a,t)=>t>=1?2:1},
+ {id:'OPS-02',cat:'Operations',n:'Fallback process and incident playbook',d:'Tested manual fallback if the system is unavailable or withdrawn.',w:'Autonomous or tier High and above',fw:['Op. resilience','DORA'],r:(a,t)=>(a.decision==='auto'||t>=2)?2:0},
+ {id:'TPR-01',cat:'Third party',n:'Third-party risk assessment and exit plan',d:'Vendor due diligence, concentration review and a tested exit plan.',w:'Third-party models',fw:['SS2/21','DORA'],r:(a,t)=>isVendor(a)?(t>=1?2:1):0},
+ {id:'CON-01',cat:'Conduct',n:'Consumer Duty outcomes testing',d:'Evidence of good customer outcomes before and after launch.',w:'UK retail customers',fw:['Consumer Duty'],r:a=>a.affected==='retail'&&has(a,'UK')?2:0},
+ {id:'REG-01',cat:'Regulatory',n:'Legal review of AI Act classification',d:'Legal confirms whether the system is high-risk under the EU AI Act.',w:'EU in scope',fw:['EU AI Act'],r:a=>has(a,'EU')?(a.outcome==='direct'?2:1):0}
+];
+function regsFor(a,t){
+ const R=[];
+ if(has(a,'UK')){
+  R.push({n:'PRA SS1/23',s:'Model risk management principles',f:'In scope',k:1});
+  R.push({n:'SM&CR',s:'Named senior manager accountable for this use case',f:'In scope',k:1});
+  if(a.affected==='retail')R.push({n:'FCA Consumer Duty',s:'Retail customers: evidence of good outcomes',f:'In scope',k:1});
+  if(dataHi(a))R.push({n:'UK GDPR',s:'Personal data: lawful basis and DPIA',f:'In scope',k:1});
+  if(isVendor(a))R.push({n:'PRA SS2/21',s:'Outsourcing and third-party risk management',f:'In scope',k:1});
+ }
+ if(has(a,'EU')){
+  const hr=a.outcome==='direct'&&a.affected==='retail';
+  R.push({n:'EU AI Act',s:hr?'Credit-type decisions about individuals can be high-risk: legal classification needed':'Classification review required',f:hr?'Potentially high-risk':'Review',k:hr?3:2});
+  if(a.decision==='auto'&&a.outcome==='direct')R.push({n:'GDPR Art. 22',s:'Automated decisions with significant effects',f:'Review',k:2});
+  if(isVendor(a))R.push({n:'DORA',s:'ICT third-party risk and register of information',f:'In scope',k:1});
+ }
+ if(has(a,'US')){
+  R.push({n:'SR 11-7',s:'Model risk management guidance (Fed, OCC)',f:'In scope',k:1});
+  if(a.outcome==='direct'&&a.affected==='retail')R.push({n:'Fair lending (ECOA / Reg B)',s:'Adverse-action explanations and disparate impact',f:'Review',k:2});
+ }
+ if(has(a,'APAC'))R.push({n:'MAS FEAT principles',s:'Fairness, ethics, accountability and transparency',f:'In scope',k:1});
+ return R;
+}
+function chainFor(a,t){
+ const c=[['Use case owner','1st line'],['AI Governance Lead','Governance']];
+ if(t>=1)c.push(['Model Risk','2nd line']);
+ if(isVendor(a))c.push(['Third-party Risk','2nd line']);
+ if(isLLM(a)&&t>=1)c.push(['Information Security','2nd line']);
+ if(dataHi(a)&&(a.affected==='retail'||a.data==='restricted'))c.push(['Data Protection Officer','2nd line']);
+ if(t>=2)c.push(['Compliance','2nd line'],['AI & Model Risk Committee','Committee']);
+ if(t>=3)c.push(['Accountable executive','SMF']);
+ return c;
+}
+function assess(a,ctrl={}){
+ const rows=FACTORS.map(f=>{const o=f.o[a[f.k]]||['-','',0];return{t:f.t,v:o[0],p:o[2],max:Math.max(...Object.values(f.o).map(x=>x[2]))}});
+ rows.push({t:'Jurisdictions in scope',v:a.juris.length?a.juris.join(', '):'None',p:Math.min(10,a.juris.reduce((s,j)=>s+(JUR[j]||0),0)),max:10});
+ const total=rows.reduce((s,r)=>s+r.p,0),MAX=rows.reduce((s,r)=>s+r.max,0);
+ const score=Math.round(total/MAX*100),base=tierOf(score);
+ const fired=RULES.filter(r=>r.when(a));
+ const tier=Math.max(base,...fired.map(r=>r.min));
+ const controls=CONTROLS.map(c=>({...c,lvl:c.r(a,tier),st:ctrl[c.id]||'none'})).filter(c=>c.lvl>0);
+ const wt=c=>c.lvl===2?1:.4,val={none:0,plan:.35,done:1};
+ const cov=controls.reduce((s,c)=>s+wt(c)*val[c.st],0)/(controls.reduce((s,c)=>s+wt(c),0)||1);
+ const resid=Math.round(score*(1-.55*cov));
+ let rt=tierOf(resid); if(fired.length)rt=Math.max(rt,tier-1); rt=Math.min(rt,tier);
+ const mand=controls.filter(c=>c.lvl===2),mNone=mand.filter(c=>c.st==='none'),mPlan=mand.filter(c=>c.st==='plan');
+ const decision=(mNone.length&&tier>=2)?'return':(mNone.length||mPlan.length)?'conditions':'approve';
+ return{rows,total,MAX,score,base,tier,fired,controls,cov,resid,rt,mand,mNone,mPlan,decision,chain:chainFor(a,tier),regs:regsFor(a,tier)};
+}
+
+// ===== APP =====
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAY=864e5,NOW=Date.now();
+const fmtD=t=>new Date(t).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+const fmtT=t=>new Date(t).toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const ME='M. Khazma';
+const ICO={overview:'<path d="M3 3h7v7H3zM14 3h7v4h-7zM14 11h7v10h-7zM3 14h7v7H3z"/>',register:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',plus:'<path d="M12 5v14M5 12h14"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',bell:'<path d="M6 8a6 6 0 0112 0c0 7 3 8 3 8H3s3-1 3-8M10 21a2 2 0 004 0"/>',dl:'<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>'};
+const ico=n=>`<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICO[n]}</svg>`;
+const BL=['Retail Banking','Financial Crime','Retail Credit','Compliance','Group Operations','Technology','Payments','Group Strategy Office','Corporate & Investment Banking','Wealth'];
+const mk=(affected,decision,data,model,outcome,scale,juris)=>({affected,decision,data,model,outcome,scale,juris});
+const SEEDS=[
+ {id:'AI-0412',name:'Complaint response drafting assistant',bl:'Retail Banking',owner:'Head of Customer Care',a:mk('retail','approve','confidential','vendor_api','indirect','mid',['UK']),mode:'cond',status:'Approved with conditions',ago:92},
+ {id:'AI-0398',name:'KYC onboarding document summariser',bl:'Financial Crime',owner:'Head of Onboarding Ops',a:mk('retail','approve','restricted','vendor_api','indirect','mid',['UK','EU','APAC']),mode:'all',status:'Approved',ago:140},
+ {id:'AI-0377',name:'Retail credit decision-support scorecard',bl:'Retail Credit',owner:'Head of Credit Risk Models',a:mk('retail','approve','restricted','inhouse','direct','high',['UK','EU']),mode:'review',status:'In review',ago:18},
+ {id:'AI-0431',name:'Trade communications surveillance triage',bl:'Compliance',owner:'Head of Markets Compliance',a:mk('market','approve','restricted','self_hosted','indirect','high',['UK','US']),mode:'review',status:'In review',ago:9},
+ {id:'AI-0452',name:'Internal policy Q&A assistant',bl:'Group Operations',owner:'Head of Group Policy',a:mk('internal','advisory','internal','embedded','none','mid',['UK','EU','US','APAC']),mode:'all',status:'Approved',ago:200},
+ {id:'AI-0460',name:'Engineering code assistant',bl:'Technology',owner:'Head of Engineering Platforms',a:mk('internal','advisory','internal','vendor_api','none','low',['UK','US']),mode:'all',status:'Approved',ago:380},
+ {id:'AI-0463',name:'Real-time payment fraud scoring',bl:'Payments',owner:'Head of Fraud Strategy',a:mk('retail','auto','restricted','inhouse','direct','high',['UK','EU','US']),mode:'cond',status:'Approved with conditions',ago:75},
+ {id:'AI-0471',name:'Executive meeting summariser',bl:'Group Strategy Office',owner:'Chief of Staff to the Group CEO',a:mk('internal','advisory','restricted','vendor_api','none','low',['UK']),mode:'none',status:'Returned',ago:6}
+];
+function seedCtrl(a,mode){const A=assess(a),c={},m=A.controls.filter(x=>x.lvl===2),r=A.controls.filter(x=>x.lvl===1);
+ A.controls.forEach(x=>c[x.id]='none');
+ if(mode==='all')A.controls.forEach(x=>c[x.id]='done');
+ else if(mode==='cond'){A.controls.forEach(x=>c[x.id]='done');m.slice(-2).forEach(x=>c[x.id]='plan');r.forEach(x=>c[x.id]='plan')}
+ else if(mode==='review')m.forEach((x,i)=>c[x.id]=i<m.length*.6?'done':'plan');
+ else{c['GOV-02']='done';c['GOV-01']='plan'}
+ return c}
+const S={view:'overview',items:[],audit:[],q:'',fTier:'',fStatus:'',fCat:'',sort:{k:'inh',d:-1},nextId:472,drawer:null};
+const A_=it=>assess(it.a,it.ctrl);
+const nextReview=(it,A)=>(it.status==='Approved'||it.status==='Approved with conditions')?it.submitted+(A.tier>=3?182:365)*DAY:null;
+(function seed(){
+ SEEDS.forEach(s=>{const ctrl=seedCtrl(s.a,s.mode),A=assess(s.a,ctrl),n=A.chain.length;
+  const it={id:s.id,name:s.name,bl:s.bl,owner:s.owner,a:s.a,ctrl,status:s.status,submitted:NOW-s.ago*DAY,signed:s.status==='Returned'?1:s.status==='In review'?Math.max(1,Math.min(n-1,Math.floor(n*.55))):n};
+  S.items.push(it);
+  S.audit.push({ts:it.submitted,actor:s.owner,action:'Assessment submitted',id:it.id,detail:'Inherent '+A.score+' ('+TIERS[A.tier]+')'});
+  if(s.status==='Approved'||s.status==='Approved with conditions')S.audit.push({ts:it.submitted+(n+1)*DAY,actor:A.tier>=2?'AI & Model Risk Committee':'AI Governance Lead',action:s.status,id:it.id,detail:s.status==='Approved'?'All mandatory controls implemented':A.mPlan.length+' mandatory controls planned with dates'});
+  if(s.status==='Returned')S.audit.push({ts:it.submitted+2*DAY,actor:'Model Risk',action:'Returned for remediation',id:it.id,detail:A.mNone.length+' mandatory controls not started; rule '+A.fired.map(r=>r.id).join(', ')+' applied'});
+ });
+ S.audit.push({ts:NOW-1*DAY,actor:'System',action:'Attestation reminder sent',id:'',detail:'14 use case owners'},{ts:NOW-3*DAY,actor:'AI Governance Lead',action:'Control library updated',id:'',detail:'DAT-03 wording revised'},{ts:NOW-8*DAY,actor:'Internal Audit',action:'Register exported',id:'',detail:'Quarterly sample'});
+ S.items.sort((a,b)=>b.id.localeCompare(a.id));
+})();
+let W=null;
+const newWiz=()=>({step:0,name:'',bl:'Retail Banking',owner:'',a:{...DEFAULT,juris:[...DEFAULT.juris]},ctrl:{'GOV-02':'done'}});
+// ---------- helpers ----------
+const tierChip=t=>`<span class="chip t${t}">${TIERS[t]}</span>`;
+const stCls=s=>s==='Approved'?'st-ok':s==='Approved with conditions'?'st-cond':s==='In review'?'st-rev':'st-ret';
+const stChip=s=>`<span class="chip ${stCls(s)}">${esc(s)}</span>`;
+const meter=(inh,res)=>`<div class="meter"><i style="left:${inh}%"></i>${res!=null?`<u style="left:${res}%"></u>`:''}</div><div class="mlab"><span style="width:30%">Low</span><span style="width:20%">Moderate</span><span style="width:20%">High</span><span style="width:30%;text-align:right">Critical</span></div>`;
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)};
+const decTxt={approve:['bn-ok','Approve','All mandatory controls are implemented.'],conditions:['bn-cond','Approve with conditions','Mandatory controls are still planned or not started; approval is conditional on completing them by the agreed dates.'],return:['bn-ret','Return for remediation','High and Critical use cases cannot proceed while mandatory controls have not been started.']};
+function breakdown(A,compact){return `<div class="tw"><table><thead><tr><th>Factor</th><th>Answer</th><th style="width:34%">Points</th></tr></thead><tbody>${A.rows.map(r=>`<tr><td>${esc(r.t)}</td><td>${esc(r.v)}</td><td><div style="display:flex;align-items:center;gap:8px"><div class="bar t${r.p/r.max>.66?3:r.p/r.max>.33?2:r.p>0?1:0}" style="flex:1"><i style="width:${r.max?r.p/r.max*100:0}%"></i></div><span class="mono" style="width:44px;text-align:right">${r.p}/${r.max}</span></div></td></tr>`).join('')}<tr><td colspan="2"><b>Total</b> &nbsp;<span style="color:var(--mut)">${A.total} / ${A.MAX} points, scaled to 100</span></td><td><b>Score ${A.score}</b> &rarr; ${tierChip(A.base)}</td></tr></tbody></table></div>`+(A.fired.length?`<div class="cb"><div class="lbl">Policy rules triggered</div><ul class="rules">${A.fired.map(r=>`<li><b>${r.id}</b>${esc(r.txt)}${r.min>A.base?' <span class="chip t'+r.min+'">raised tier</span>':''}</li>`).join('')}</ul><div style="color:var(--mut)">Final tier: ${tierChip(A.tier)}${A.tier>A.base?' (raised from '+TIERS[A.base]+' by policy rule)':''}</div></div>`:`<div class="cb" style="color:var(--mut)">No policy rules triggered. Final tier: ${tierChip(A.tier)}</div>`)}
+function controlsTable(A,editable){return `<div class="tw"><table><thead><tr><th>ID</th><th>Control</th><th>Level</th><th>Status</th></tr></thead><tbody>${A.controls.map(c=>`<tr><td class="mono" style="white-space:nowrap">${c.id}</td><td><b style="font-weight:500">${esc(c.n)}</b><div class="sub">${esc(c.d)}</div><div style="margin-top:3px">${c.fw.map(f=>`<span class="fw">${esc(f)}</span>`).join('')}</div></td><td><span class="lv ${c.lvl===2?'m':'r'}">${c.lvl===2?'Mandatory':'Recommended'}</span></td><td>${editable?`<div class="sg">${[['none','Not started'],['plan','Planned'],['done','Done']].map(([v,l],i)=>`<button class="${c.st===v?'on n'+i:''}" data-a="cst" data-c="${c.id}" data-v="${v}">${l}</button>`).join('')}</div>`:`<span class="chip ${c.st==='done'?'st-ok':c.st==='plan'?'st-cond':'st-ret'}">${c.st==='done'?'Done':c.st==='plan'?'Planned':'Not started'}</span>`}</td></tr>`).join('')}</tbody></table></div>`}
+function chainHtml(A,it){return `<ul class="chain">${A.chain.map((c,i)=>{let cl='',mark='',sub=c[1];
+ if(it){if(i<it.signed){cl='done';mark='&#10003;';sub=c[1]+' · signed '+fmtD(it.submitted+i*DAY)}else if(it.status==='Returned'&&i===it.signed){cl='ret';mark='!';sub='Returned for remediation'}else if(it.status==='In review'&&i===it.signed){cl='cur';sub=c[1]+' · awaiting sign-off'}}
+ return `<li class="${cl}"><span class="dot">${mark}</span><div><b>${esc(c[0])}</b><span>${esc(sub)}</span></div></li>`}).join('')}</ul>`}
+function regsHtml(A){return A.regs.length?`<ul class="regs">${A.regs.map(r=>`<li><div><b>${esc(r.n)}</b><span>${esc(r.s)}</span></div><span class="fl fl${r.k}">${esc(r.f)}</span></li>`).join('')}</ul>`:'<div class="empty">Select a jurisdiction to see regulatory touchpoints.</div>'}
+// ---------- views ----------
+function viewOverview(){
+ const L=S.items.map(i=>({i,A:A_(i)})),cnt=[0,0,0,0];L.forEach(x=>cnt[x.A.tier]++);
+ const hi=cnt[2]+cnt[3],rev=L.filter(x=>x.i.status==='In review').length,cov=Math.round(L.reduce((s,x)=>s+x.A.cov,0)/L.length*100);
+ const att=[];L.forEach(({i,A})=>{const nr=nextReview(i,A);
+  if(i.status==='Returned')att.push({i,t:'Returned for remediation',s:A.mNone.length+' mandatory controls not started',k:3});
+  else if(i.status==='In review')att.push({i,t:'Awaiting sign-off',s:A.chain[i.signed]?A.chain[i.signed][0]+' · '+TIERS[A.tier]+' tier':'',k:1});
+  else if(nr&&nr<NOW)att.push({i,t:'Periodic review overdue',s:'Was due '+fmtD(nr),k:2});});
+ const sorted=[...L].sort((a,b)=>b.A.score-a.A.score);
+ return `<div class="ph"><div><div class="crumb">Home / Overview</div><h1>Overview</h1><p>Group AI use case portfolio. ${S.items.length} use cases registered.</p></div><div class="sp"><button class="btn pri" data-a="new">${ico('plus')} New assessment</button></div></div>
+ <div class="kpis"><div class="kpi"><div class="l">Registered use cases</div><div class="v">${S.items.length}</div><div class="s">${S.items.filter(i=>i.status.startsWith('Approved')).length} approved</div></div>
+ <div class="kpi k2"><div class="l">High or Critical tier</div><div class="v">${hi}</div><div class="s">${cnt[3]} Critical · ${cnt[2]} High</div></div>
+ <div class="kpi k3"><div class="l">Awaiting approval</div><div class="v">${rev}</div><div class="s">${att.filter(a=>a.k===3).length} returned for remediation</div></div>
+ <div class="kpi k4"><div class="l">Average control coverage</div><div class="v">${cov}%</div><div class="s">Weighted: mandatory 1.0, recommended 0.4</div></div></div>
+ <div class="cols"><div class="card"><h3>Inherent vs residual risk</h3><div class="cb"><div class="legend"><span><b style="background:#1b2430"></b>Inherent score</span><span><b style="background:#1b2430;opacity:.4"></b>Residual after controls</span></div><div class="bars">${sorted.map(({i,A})=>`<div class="r" style="cursor:pointer" data-a="open" data-id="${i.id}"><div class="nm" title="${esc(i.name)}">${esc(i.name)}</div><div class="bb"><div class="bar t${A.tier}"><i style="width:${A.score}%"></i></div><div class="bar r2 t${A.rt}"><i style="width:${A.resid}%"></i></div></div><div class="nn">${A.score} &rarr; ${A.resid}</div></div>`).join('')}</div></div></div>
+ <div class="stk"><div class="card"><h3>Tier distribution</h3><div class="cb"><div class="stack">${cnt.map((n,t)=>n?`<i class="t${t}" style="width:${n/S.items.length*100}%">${n}</i>`:'').join('')}</div><div class="legend">${TIERS.map((n,t)=>`<span class="t${t}"><b></b>${n} ${cnt[t]}</span>`).join('')}</div></div></div>
+ <div class="card"><h3>Needs attention</h3><div class="cb" style="padding:4px 14px"><ul class="att">${att.length?att.map(a=>`<li data-a="open" data-id="${a.i.id}"><span class="chip t${a.k}" style="margin-top:2px">${a.k===3?'Returned':a.k===2?'Overdue':'Pending'}</span><div class="d"><b>${esc(a.i.name)}</b><span>${esc(a.t)}: ${esc(a.s)}</span></div></li>`).join(''):'<li class="empty">Nothing needs attention.</li>'}</ul></div></div></div></div>`}
+function filtered(){const q=S.q.trim().toLowerCase();
+ let L=S.items.map(i=>({i,A:A_(i)}));
+ if(S.fTier!=='')L=L.filter(x=>x.A.tier===+S.fTier);
+ if(S.fStatus)L=L.filter(x=>x.i.status===S.fStatus);
+ if(q)L=L.filter(x=>(x.i.id+' '+x.i.name+' '+x.i.owner+' '+x.i.bl).toLowerCase().includes(q));
+ const k=S.sort.k,d=S.sort.d,v={id:x=>x.i.id,name:x=>x.i.name.toLowerCase(),inh:x=>x.A.score,res:x=>x.A.resid,status:x=>x.i.status,review:x=>nextReview(x.i,x.A)||9e15}[k];
+ return L.sort((a,b)=>(v(a)>v(b)?1:v(a)<v(b)?-1:0)*d)}
+function viewRegister(){const L=filtered();
+ const th=(k,l)=>`<th class="s" data-a="sort" data-k="${k}">${l}${S.sort.k===k?(S.sort.d>0?' &#9650;':' &#9660;'):''}</th>`;
+ return `<div class="ph"><div><div class="crumb">Home / Use case register</div><h1>Use case register</h1><p>All AI use cases, their risk tier and approval status.</p></div><div class="sp"><button class="btn pri" data-a="new">${ico('plus')} New assessment</button></div></div>
+ <div class="card"><div class="toolbar"><select data-f="fTier" aria-label="Tier"><option value="">All tiers</option>${TIERS.map((n,t)=>`<option value="${t}" ${S.fTier===String(t)?'selected':''}>${n}</option>`).join('')}</select>
+ <select data-f="fStatus" aria-label="Status"><option value="">All statuses</option>${['Approved','Approved with conditions','In review','Returned'].map(s=>`<option ${S.fStatus===s?'selected':''}>${s}</option>`).join('')}</select>${S.q?`<span class="chip st-rev">Search: ${esc(S.q)}</span>`:''}<span class="cnt">${L.length} of ${S.items.length} use cases</span></div>
+ <div class="tw"><table><thead><tr>${th('id','ID')}${th('name','Use case')}<th>Owner</th>${th('inh','Inherent')}${th('res','Residual')}${th('status','Status')}${th('review','Next review')}</tr></thead><tbody>${L.length?L.map(({i,A})=>{const nr=nextReview(i,A);return `<tr class="row" data-a="open" data-id="${i.id}"><td class="mono">${i.id}</td><td><b style="font-weight:500">${esc(i.name)}</b><div class="sub">${esc(i.bl)}</div></td><td>${esc(i.owner)}</td><td><span class="mono">${A.score}</span> ${tierChip(A.tier)}</td><td><span class="mono">${A.resid}</span> ${tierChip(A.rt)}</td><td>${stChip(i.status)}</td><td>${nr?`<span style="${nr<NOW?'color:var(--crit);font-weight:600':''}">${fmtD(nr)}</span>${nr<NOW?'<div class="sub" style="color:var(--crit)">Overdue</div>':''}`:'<span class="sub">Not yet scheduled</span>'}</td></tr>`}).join(''):'<tr><td colspan="7" class="empty">No use cases match these filters.</td></tr>'}</tbody></table></div></div>`}
+function viewControls(){const q=S.q.trim().toLowerCase(),cats=[...new Set(CONTROLS.map(c=>c.cat))];
+ const L=CONTROLS.filter(c=>(!S.fCat||c.cat===S.fCat)&&(!q||(c.id+c.n+c.d+c.fw.join(' ')).toLowerCase().includes(q)));
+ return `<div class="ph"><div><div class="crumb">Home / Control library</div><h1>Control library</h1><p>Controls are required automatically from the answers to the assessment. Mandatory or recommended depends on tier.</p></div></div>
+ <div class="card"><div class="toolbar"><select data-f="fCat" aria-label="Category"><option value="">All categories</option>${cats.map(c=>`<option ${S.fCat===c?'selected':''}>${c}</option>`).join('')}</select><span class="cnt">${L.length} of ${CONTROLS.length} controls</span></div>
+ <div class="tw"><table><thead><tr><th>ID</th><th>Control</th><th>Category</th><th>Applies when</th><th>Reference</th></tr></thead><tbody>${L.map(c=>`<tr><td class="mono">${c.id}</td><td><b style="font-weight:500">${esc(c.n)}</b><div class="sub">${esc(c.d)}</div></td><td>${c.cat}</td><td>${esc(c.w)}</td><td>${c.fw.map(f=>`<span class="fw">${esc(f)}</span>`).join('')}</td></tr>`).join('')}</tbody></table></div></div>`}
+function viewAudit(){const q=S.q.trim().toLowerCase(),L=[...S.audit].sort((a,b)=>b.ts-a.ts).filter(e=>!q||(e.actor+e.action+e.id+e.detail).toLowerCase().includes(q));
+ return `<div class="ph"><div><div class="crumb">Home / Audit log</div><h1>Audit log</h1><p>Every assessment, score, sign-off and control change is recorded.</p></div></div>
+ <div class="card"><div class="toolbar"><span class="cnt">${L.length} events</span></div><div class="tw"><table><thead><tr><th>Time</th><th>Actor</th><th>Event</th><th>Use case</th><th>Detail</th></tr></thead><tbody>${L.map(e=>`<tr><td style="white-space:nowrap" class="mono">${fmtT(e.ts)}</td><td>${esc(e.actor)}</td><td>${esc(e.action)}</td><td class="mono">${e.id?`<a href="#" data-a="open" data-id="${e.id}" style="color:var(--acc)">${e.id}</a>`:'-'}</td><td>${esc(e.detail)}</td></tr>`).join('')}</tbody></table></div></div>`}
+// ---------- wizard ----------
+const opts=f=>`<div class="opts">${Object.entries(f.o).map(([k,[l,d,p]])=>`<button class="opt ${W.a[f.k]===k?'sel':''}" data-a="set" data-f="${f.k}" data-v="${k}"><b>${esc(l)}</b><span>${esc(d)}</span><em>+${p}</em></button>`).join('')}</div>`;
+const F=k=>FACTORS.find(f=>f.k===k);
+const fld=(k,hint)=>`<div class="fld"><label>${F(k).t}</label>${hint?`<div class="hint">${hint}</div>`:''}${opts(F(k))}</div>`;
+function liveInner(){const A=assess(W.a,W.ctrl),top=[...A.rows].sort((a,b)=>b.p-a.p).slice(0,3);
+ return `<h3>Inherent risk (live)</h3><div class="cb"><div class="score"><div class="big">${A.score}</div><div class="of">/ 100</div><span style="margin-left:auto">${tierChip(A.tier)}</span></div>${meter(A.score)}
+ <div class="lbl" style="margin-top:14px">Largest contributors</div>${top.map(r=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid var(--line2)"><span>${esc(r.t)}</span><span class="mono">+${r.p}</span></div>`).join('')}
+ ${A.fired.length?`<div class="lbl" style="margin-top:12px">Policy rules triggered</div>${A.fired.map(r=>`<div style="font-size:12px;margin-bottom:4px"><b class="mono">${r.id}</b> ${esc(r.txt)}</div>`).join('')}`:'<div style="color:var(--mut);margin-top:12px;font-size:12px">No policy rules triggered.</div>'}</div>`}
+function viewWizard(){
+ if(!W)W=newWiz();
+ const names=['Use case','Data & model','Impact & scope','Assessment'];
+ const head=`<div class="ph"><div><div class="crumb">Home / New assessment</div><h1>New AI use case assessment</h1><p>Answer the questions. Scoring, controls and the approval route update as you go.</p></div></div>
+ <div class="steps">${names.map((n,i)=>`<button class="${W.step===i?'on':W.step>i?'ok':''}" data-a="wgo" data-n="${i}"><span class="n">${W.step>i?'&#10003;':i+1}</span><span class="t">${n}</span></button>`).join('')}</div>`;
+ if(W.step===3)return head+viewResult();
+ let body='';
+ if(W.step===0)body=`<div class="fld"><label>Start from a template</label><div class="hint">Optional. Loads the answers of an existing use case so you can adjust them.</div><select data-f="tmpl"><option value="">Blank assessment</option>${SEEDS.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select></div>
+ <div class="fld"><label for="wn">Use case name</label><input id="wn" type="text" data-f="name" value="${esc(W.name)}" placeholder="e.g. Mortgage servicing chat assistant" maxlength="80"></div>
+ <div class="two"><div class="fld"><label>Business line</label><select data-f="bl">${BL.map(b=>`<option ${W.bl===b?'selected':''}>${b}</option>`).join('')}</select></div><div class="fld"><label for="wo">Accountable owner</label><input id="wo" type="text" data-f="owner" value="${esc(W.owner)}" placeholder="e.g. Head of Mortgage Operations" maxlength="60"></div></div>`;
+ if(W.step===1)body=fld('data','What is the most sensitive data the system processes?')+fld('model','Where does the model come from?')+fld('scale','How many uses or decisions a month?');
+ if(W.step===2)body=fld('affected','Who is affected by the output?')+fld('decision','How much does a person control the outcome?')+fld('outcome','Does it change what customers pay, receive or can access?')+`<div class="fld"><label>Jurisdictions in scope</label><div class="hint">Where the system is used or customers are served.</div><div class="chips">${Object.keys(JUR).map(j=>`<button class="cx ${W.a.juris.includes(j)?'sel':''}" data-a="jur" data-v="${j}">${j==='APAC'?'APAC (Singapore, HK)':j}</button>`).join('')}</div></div>`;
+ const next=W.step===2?'See assessment':'Next';
+ return head+`<div class="wiz"><div class="card"><div class="cb">${body}<div class="wnav"><button class="btn" data-a="wback" ${W.step===0?'disabled':''}>Back</button><button class="btn pri" id="wnext" data-a="wnext" ${W.step===0&&!W.name.trim()?'disabled':''}>${next}</button></div></div></div><div class="card live" id="live">${liveInner()}</div></div>`}
+function viewResult(){
+ const A=assess(W.a,W.ctrl),d=decTxt[A.decision];
+ const outstanding=A.decision==='return'?`${A.mNone.length} mandatory controls outstanding.`:A.decision==='conditions'?`${A.mNone.length} not started, ${A.mPlan.length} planned.`:'';
+ return `<div class="res"><div class="stk">
+ <div class="banner ${d[0]}"><div><b>Recommended decision: ${d[1]}</b><p>${d[2]} ${outstanding}</p></div></div>
+ <div class="card"><h3>Risk rating</h3><div class="cb"><div style="display:flex;gap:28px;flex-wrap:wrap;margin-bottom:10px"><div><div class="lbl" style="margin:0">Inherent</div><div class="score" style="margin:0"><div class="big">${A.score}</div><span style="padding-bottom:5px">${tierChip(A.tier)}</span></div></div><div><div class="lbl" style="margin:0">Residual after controls</div><div class="score" style="margin:0"><div class="big" style="color:var(--acc2)">${A.resid}</div><span style="padding-bottom:5px">${tierChip(A.rt)}</span></div></div><div><div class="lbl" style="margin:0">Control coverage</div><div class="score" style="margin:0"><div class="big">${Math.round(A.cov*100)}%</div></div></div></div>${meter(A.score,A.resid)}<div style="font-size:11.5px;color:var(--mut);margin-top:6px"><span style="display:inline-block;width:8px;height:8px;background:#1b2430;border-radius:2px"></span> Inherent &nbsp; <span style="display:inline-block;width:8px;height:8px;background:var(--acc);border-radius:2px"></span> Residual. Residual falls as mandatory controls move to Planned or Done (Planned counts 35%).</div></div></div>
+ <div class="card"><h3>Scoring breakdown</h3>${breakdown(A)}</div>
+ <div class="card"><div class="ch">Required controls (${A.controls.length}) <span class="sp"><button class="btn sm" data-a="bulk" data-v="plan">Plan all mandatory</button><button class="btn sm" data-a="bulk" data-v="done">Mark all mandatory done</button></span></div>${controlsTable(A,true)}</div></div>
+ <div class="stk"><div class="card"><h3>Recommended approval route</h3><div class="cb">${chainHtml(A,null)}</div></div>
+ <div class="card"><h3>Regulatory touchpoints</h3><div class="cb" style="padding-top:4px">${regsHtml(A)}<div style="font-size:11px;color:var(--mut);margin-top:8px">Illustrative mapping for demonstration. Not legal advice. Confirm applicability with Legal and Compliance.</div></div></div>
+ <div class="card"><div class="cb" style="display:flex;flex-direction:column;gap:8px"><button class="btn pri" style="justify-content:center;height:34px" data-a="submit">Submit for approval</button><button class="btn" style="justify-content:center" data-a="exportw">${ico('dl')} Export assessment</button><button class="btn" style="justify-content:center" data-a="wback">Back to questions</button></div></div></div></div>`}
+// ---------- drawer ----------
+function openDrawer(id){S.drawer=id;renderDrawer();$('#scrim').classList.add('on');$('#drawer').classList.add('on')}
+function closeDrawer(){S.drawer=null;$('#scrim').classList.remove('on');$('#drawer').classList.remove('on')}
+function renderDrawer(){const it=S.items.find(x=>x.id===S.drawer);if(!it)return;const A=A_(it),nr=nextReview(it,A),d=decTxt[A.decision];
+ const hist=S.audit.filter(e=>e.id===it.id).sort((a,b)=>b.ts-a.ts);
+ $('#drawer').innerHTML=`<div class="dh"><div><span class="mono" style="color:var(--mut)">${it.id}</span> ${stChip(it.status)}<h2>${esc(it.name)}</h2></div><button class="x" data-a="close" aria-label="Close">&times;</button></div>
+ <div class="db"><div class="card"><div class="cb"><dl class="dl"><dt>Business line</dt><dd>${esc(it.bl)}</dd><dt>Accountable owner</dt><dd>${esc(it.owner)}</dd><dt>Submitted</dt><dd>${fmtD(it.submitted)}</dd><dt>Next review</dt><dd>${nr?fmtD(nr)+(nr<NOW?' <span class="chip t3">Overdue</span>':''):'Not yet scheduled'}</dd><dt>Inherent risk</dt><dd><b>${A.score}</b> ${tierChip(A.tier)}</dd><dt>Residual risk</dt><dd><b>${A.resid}</b> ${tierChip(A.rt)} &nbsp;<span style="color:var(--mut)">${Math.round(A.cov*100)}% control coverage</span></dd><dt>Engine decision</dt><dd>${d[1]}</dd></dl><div style="margin-top:10px">${meter(A.score,A.resid)}</div><div style="margin-top:12px;display:flex;gap:8px"><button class="btn sm" data-a="exporti" data-id="${it.id}">${ico('dl')} Export</button>${it.status==='In review'?`<button class="btn sm pri" data-a="signoff" data-id="${it.id}">Simulate next sign-off</button>`:''}</div></div></div>
+ <div class="card"><h3>Approval route</h3><div class="cb">${chainHtml(A,it)}</div></div>
+ <div class="card"><h3>Why this tier</h3>${breakdown(A)}</div>
+ <div class="card"><h3>Regulatory touchpoints</h3><div class="cb" style="padding-top:4px">${regsHtml(A)}</div></div>
+ <div class="card"><h3>Controls (${A.controls.length})</h3>${controlsTable(A,false)}</div>
+ <div class="card"><h3>History</h3><div class="cb" style="padding-top:4px"><ul class="regs">${hist.map(e=>`<li><div><b>${esc(e.action)}</b><span>${esc(e.actor)} · ${esc(e.detail)}</span></div><span class="mono" style="color:var(--mut);white-space:nowrap">${fmtD(e.ts)}</span></li>`).join('')||'<li style="color:var(--mut)">No history.</li>'}</ul></div></div></div>`}
+// ---------- export ----------
+function exportText(name,bl,owner,a,ctrl,id){const A=assess(a,ctrl);
+ const L=['AI USE CASE ASSESSMENT (SANDBOX - FICTIONAL DATA)',id?'Reference: '+id:'Reference: draft','Use case: '+name,'Business line: '+bl,'Owner: '+owner,'Generated: '+fmtT(Date.now()),'',
+ 'INHERENT RISK: '+A.score+' / 100 ('+TIERS[A.tier]+')','RESIDUAL RISK: '+A.resid+' ('+TIERS[A.rt]+'), control coverage '+Math.round(A.cov*100)+'%','ENGINE DECISION: '+decTxt[A.decision][1],'','SCORING'];
+ A.rows.forEach(r=>L.push('  '+r.t+': '+r.v+' ('+r.p+'/'+r.max+')'));
+ L.push('  Total '+A.total+'/'+A.MAX+' scaled to '+A.score+', base tier '+TIERS[A.base]);
+ A.fired.forEach(r=>L.push('  Rule '+r.id+': '+r.txt));
+ L.push('  Final tier: '+TIERS[A.tier],'','APPROVAL ROUTE');A.chain.forEach((c,i)=>L.push('  '+(i+1)+'. '+c[0]+' ('+c[1]+')'));
+ L.push('','REGULATORY TOUCHPOINTS (illustrative, not legal advice)');A.regs.forEach(r=>L.push('  '+r.n+': '+r.s+' ['+r.f+']'));
+ L.push('','CONTROLS');A.controls.forEach(c=>L.push('  '+c.id+' '+c.n+' ['+(c.lvl===2?'mandatory':'recommended')+'] - '+({none:'not started',plan:'planned',done:'done'})[c.st]));
+ return L.join('\n')}
+function download(name,text){try{const b=new Blob([text],{type:'text/plain'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),500);toast('Exported '+name)}catch(e){toast('Export is not available in this view')}}
+// ---------- render + events ----------
+function render(keep){const m=$('#main'),st=m.scrollTop;
+ const v={overview:viewOverview,register:viewRegister,new:viewWizard,controls:viewControls,audit:viewAudit}[S.view];
+ m.innerHTML=v();m.scrollTop=keep?st:0;
+ document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('on',n.dataset.v===S.view));
+ $('#nreg').textContent=S.items.length;
+ const p=S.items.filter(i=>i.status==='In review').length;const b=$('#bellc');b.textContent=p;b.style.display=p?'':'none'}
+function go(v){S.view=v;closeDrawer();if(v==='new'&&!W)W=newWiz();render()}
+const app=$('#app');
+app.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;if(el.tagName==='A')e.preventDefault();
+ if(a==='nav')go(el.dataset.v);
+ else if(a==='new'){W=newWiz();go('new')}
+ else if(a==='open')openDrawer(el.dataset.id);
+ else if(a==='close')closeDrawer();
+ else if(a==='sort'){const k=el.dataset.k;S.sort=S.sort.k===k?{k,d:-S.sort.d}:{k,d:k==='inh'||k==='res'?-1:1};render(true)}
+ else if(a==='set'){W.a[el.dataset.f]=el.dataset.v;render(true)}
+ else if(a==='jur'){const j=el.dataset.v,s=W.a.juris;W.a.juris=s.includes(j)?s.filter(x=>x!==j):[...s,j];render(true)}
+ else if(a==='wnext'){W.step=Math.min(3,W.step+1);render()}
+ else if(a==='wback'){W.step=Math.max(0,W.step-1);render()}
+ else if(a==='wgo'){const n=+el.dataset.n;if(n>0&&!W.name.trim()){toast('Enter a use case name first');return}W.step=n;render()}
+ else if(a==='cst'){W.ctrl[el.dataset.c]=el.dataset.v;render(true)}
+ else if(a==='bulk'){assess(W.a,W.ctrl).controls.filter(c=>c.lvl===2).forEach(c=>{if(!(c.st==='done'&&el.dataset.v==='plan'))W.ctrl[c.id]=el.dataset.v});render(true)}
+ else if(a==='exportw')download((W.name.trim()||'assessment').replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.txt',exportText(W.name||'Untitled',W.bl,W.owner||'Unassigned',W.a,W.ctrl,''));
+ else if(a==='exporti'){const it=S.items.find(x=>x.id===el.dataset.id);download(it.id+'.txt',exportText(it.name,it.bl,it.owner,it.a,it.ctrl,it.id))}
+ else if(a==='submit'){const A=assess(W.a,W.ctrl),id='AI-0'+(S.nextId++),ret=A.decision==='return';
+  const it={id,name:W.name.trim(),bl:W.bl,owner:W.owner.trim()||'Unassigned',a:{...W.a,juris:[...W.a.juris]},ctrl:{...W.ctrl},status:ret?'Returned':'In review',signed:1,submitted:Date.now()};
+  S.items.unshift(it);const t=Date.now();
+  S.audit.push({ts:t-2,actor:ME,action:'Assessment created',id,detail:'4 steps completed'},{ts:t-1,actor:'Risk engine',action:'Risk scored',id,detail:'Inherent '+A.score+' ('+TIERS[A.tier]+')'+(A.fired.length?'; rules '+A.fired.map(r=>r.id).join(', '):'')+'; residual '+A.resid},{ts:t,actor:ret?'Risk engine':ME,action:ret?'Returned for remediation':'Submitted for approval',id,detail:ret?A.mNone.length+' mandatory controls not started':A.chain.length+' sign-offs required'});
+  W=null;toast(id+(ret?' returned for remediation':' submitted for approval'));S.view='register';S.q='';S.fTier='';S.fStatus='';$('#gs').value='';render();openDrawer(id)}
+ else if(a==='signoff'){const it=S.items.find(x=>x.id===el.dataset.id),A=A_(it);if(it.signed>=A.chain.length)return;const who=A.chain[it.signed][0];it.signed++;
+  S.audit.push({ts:Date.now(),actor:who,action:'Signed off',id:it.id,detail:'Step '+it.signed+' of '+A.chain.length});
+  if(it.signed>=A.chain.length){it.status=A.decision==='approve'?'Approved':'Approved with conditions';it.submitted=it.submitted;S.audit.push({ts:Date.now()+1,actor:A.tier>=2?'AI & Model Risk Committee':'AI Governance Lead',action:it.status,id:it.id,detail:it.status==='Approved'?'All mandatory controls implemented':A.mPlan.length+A.mNone.length+' mandatory controls to complete'});toast(it.id+': '+it.status)}
+  renderDrawer();render(true)}
+ else if(a==='bell'){S.view='register';S.fStatus='In review';S.fTier='';S.q='';$('#gs').value='';closeDrawer();render()}
+});
+app.addEventListener('change',e=>{const f=e.target.dataset.f;if(!f)return;const v=e.target.value;
+ if(f==='fTier'||f==='fStatus'||f==='fCat'){S[f]=v;render(true)}
+ else if(f==='bl')W.bl=v;
+ else if(f==='tmpl'){const s=SEEDS.find(x=>x.id===v);if(!s)return;const ctrl={'GOV-02':'done'};W.name=s.name+' (new version)';W.bl=s.bl;W.owner=s.owner;W.a={...s.a,juris:[...s.a.juris]};W.ctrl=ctrl;render(true)}});
+app.addEventListener('input',e=>{const f=e.target.dataset.f;
+ if(f==='name'||f==='owner'){W[f]=e.target.value;const n=$('#wnext');if(n)n.disabled=W.step===0&&!W.name.trim()}
+ else if(e.target.id==='gs'){S.q=e.target.value;if(!['register','controls','audit'].includes(S.view))S.view='register';closeDrawer();render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
+render();
+// Fit the host box (e.g. Framer's HTML embed can shrink-wrap the page): find the first wider ancestor and fill it.
+(function(){var box=null;function find(){var cur=app.getBoundingClientRect().width,el=app.parentElement;while(el&&el!==document.documentElement){if(el.getBoundingClientRect().width>cur+20)return el;el=el.parentElement}return null}
+ function apply(){if(!box){app.style.width='';box=find();if(box&&window.ResizeObserver)new ResizeObserver(apply).observe(box)}if(box)app.style.width=Math.floor(box.getBoundingClientRect().width)+'px'}
+ apply();setTimeout(apply,300);setTimeout(apply,1200);window.addEventListener('resize',apply)})();
+
+</script>
+</body>
+</html>

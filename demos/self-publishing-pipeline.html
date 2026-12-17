@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Self-publishing AI article pipeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbfaf7;--card:#fff;--fg:#161616;--mut:#6b6b66;--line:#e6e3dc;--acc:#d9480f;--acc2:#fff3ec;--ok:#2f7d4f}
+@media(prefers-color-scheme:dark){:root{--bg:#111110;--card:#1a1918;--fg:#f0eee9;--mut:#9a988f;--line:#2a2927;--acc:#ff8a4c;--acc2:#2a1c14;--ok:#58c27d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:900px;margin:0 auto;padding:28px 20px 48px}
+.eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);font-weight:600}
+h1{font:400 clamp(30px,5.5vw,46px)/1.06 "Instrument Serif",Georgia,serif;letter-spacing:-.02em;margin:8px 0 12px}
+.sub{color:var(--mut);font-size:16px;max-width:42em;margin:0 0 26px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.try{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+select,button.go{font:inherit;border-radius:10px;border:1px solid var(--line);padding:11px 14px;background:var(--bg);color:var(--fg)}
+select{flex:1 1 220px;min-width:0}
+button.go{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600;cursor:pointer;flex:0 0 auto}
+button.go:disabled{opacity:.55;cursor:default}
+button.go:not(:disabled):hover{filter:brightness(1.06)}
+.fine{font-size:12.5px;color:var(--mut);margin:10px 0 0}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
+@media(max-width:620px){.steps{grid-template-columns:1fr 1fr}}
+.step{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg);min-height:92px;transition:.2s}
+.step .n{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px}
+.ic{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:11px;color:var(--mut);flex:none}
+.step .d{font-size:12.5px;color:var(--mut);margin-top:6px;line-height:1.4;word-break:break-word}
+.step.run{border-color:var(--acc);background:var(--acc2)}
+.step.run .ic{border-color:var(--acc);border-top-color:transparent;animation:sp .8s linear infinite}
+.step.done .ic{background:var(--ok);border-color:var(--ok);color:#fff}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.step.run .ic{animation:none}}
+.err{display:none;margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--acc2);border:1px solid var(--acc);color:var(--fg);font-size:14px}
+#out{display:none;margin-top:18px}
+#out .date{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
+#out h2.t{font:400 clamp(26px,5vw,36px)/1.1 "Instrument Serif",Georgia,serif;letter-spacing:-.015em;margin:6px 0 8px}
+#out .lede{color:var(--mut);font-size:17px;margin:0 0 18px}
+#out h3{font:400 22px/1.2 "Instrument Serif",Georgia,serif;margin:22px 0 6px}
+#out p{margin:0 0 12px}#out ul{padding-left:20px}#out a{color:var(--acc)}
+.src{border-top:1px solid var(--line);margin-top:16px;padding-top:10px;font-size:12.5px;color:var(--mut)}
+.src a{color:var(--mut)}
+.tag{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);border-radius:99px;padding:2px 9px;color:var(--mut);margin-right:6px}
+h2.sec{font:400 28px/1.15 "Instrument Serif",Georgia,serif;margin:44px 0 6px;letter-spacing:-.01em}
+.secsub{color:var(--mut);margin:0 0 16px}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;margin:6px 0 4px}
+.flow span.b{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 11px;font-weight:500}
+.flow span.a{color:var(--mut)}
+details{border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:8px;overflow:hidden}
+summary{cursor:pointer;padding:14px 16px;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'+';color:var(--mut);font-weight:400}
+details[open] summary::after{content:'\2212'}
+details .in{padding:0 16px 14px;color:var(--mut)}
+details .in b{color:var(--fg)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chips span{font-size:12.5px;border:1px solid var(--line);border-radius:99px;padding:5px 12px;background:var(--card)}
+.sim{display:none;font-size:12px;color:var(--acc);margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">Applied AI · Build log</div>
+  <h1>An AI that researches, writes and checks its own sources</h1>
+  <p class="sub">I built a pipeline that finds credible research, plans an article, writes it section by section and verifies every link it cites. The weekly version is paused to protect my API budget. This button shows the same pipeline working, at a smaller scale.</p>
+
+  <div class="card">
+    <div class="try">
+      <select id="topic" aria-label="Topic"><option value="">Surprise me</option></select>
+      <button class="go" id="go">Generate an article</button>
+    </div>
+    <p class="fine" id="fine">Takes about a minute. Written live by Claude with web search. Limited to 2 per visitor per day.</p>
+    <div class="sim" id="sim">Preview mode: this is a simulation until the live endpoint is connected.</div>
+    <div class="steps" id="steps" aria-live="polite">
+      <div class="step" id="s-research"><div class="n"><span class="ic">1</span>Research</div><div class="d">Searches the web for credible material</div></div>
+      <div class="step" id="s-plan"><div class="n"><span class="ic">2</span>Plan</div><div class="d">Picks one idea and outlines four sections</div></div>
+      <div class="step" id="s-write"><div class="n"><span class="ic">3</span>Write</div><div class="d">Writes each section in its own call</div></div>
+      <div class="step" id="s-check"><div class="n"><span class="ic">4</span>Check</div><div class="d">Keeps only sources the search returned</div></div>
+    </div>
+    <div class="err" id="err"></div>
+    <div id="out"></div>
+  </div>
+
+  <h2 class="sec">How I built it</h2>
+  <p class="secsub">A weekly blog that publishes itself. One Cloudflare Worker serves the site and runs the writer.</p>
+  <div class="flow"><span class="b">Cron, Mondays</span><span class="a">→</span><span class="b">Claude + web search</span><span class="a">→</span><span class="b">Structured brief</span><span class="a">→</span><span class="b">Plan</span><span class="a">→</span><span class="b">4 section calls</span><span class="a">→</span><span class="b">Source check</span><span class="a">→</span><span class="b">Published</span></div>
+  <div class="chips" style="margin-bottom:22px"><span>Claude API</span><span>Web search tool</span><span>Tool use (structured output)</span><span>Cloudflare Workers</span><span>Workers KV</span><span>Cron Triggers</span><span>Plain HTML</span></div>
+
+  <h2 class="sec" style="margin-top:8px">What broke, and what I changed</h2>
+  <p class="secsub">The useful part of building it was the failures.</p>
+  <details><summary>Articles kept coming out short</summary><div class="in">One call asked for a whole article, and the model stopped around 900 words however I worded it. <b>Fix:</b> plan first, then write each section in its own call, passing on what is already written. Length is now controlled by section budgets, with a final check on the word count.</div></details>
+  <details><summary>Claude's JSON broke on a stray quote mark</summary><div class="in">Asking for JSON as free text failed whenever a sentence contained an unescaped quote. <b>Fix:</b> Claude now fills in a fixed form (a tool schema) instead of writing JSON, so the output cannot be malformed. If it answers in prose, the Worker asks once more.</div></details>
+  <details><summary>Cloudflare killed the job 30 seconds in</summary><div class="in">Background work started from a web request is cut off shortly after the page loads, and a full article takes minutes. <b>Fix:</b> stream live progress to the open page so the request stays alive. Scheduled runs get up to 15 minutes, so the Monday job is unaffected.</div></details>
+  <details><summary>Models can cite sources they never opened</summary><div class="in">A written citation is only a claim. <b>Fix:</b> the Worker keeps a source only if its URL appears in what the web search actually returned, and drops the rest. Writers are also told to use only facts in the brief and to attribute every figure.</div></details>
+  <details><summary>Not repeating itself</summary><div class="in">Every published article stores its sources and topic. New research is rejected if it reuses a source URL, and a rolling list of recent subjects is given to the researcher to avoid. If nothing fresh turns up, it falls back to an evergreen idea from the least-used subtopic.</div></details>
+  <details><summary>Guardrails on this public button</summary><div class="in">A public button that spends API credit needs limits. This demo has a per-visitor daily cap, a global daily cap, a small article size, and a kill switch that is <b>off by default</b>. Failed runs still count towards the caps.</div></details>
+</div>
+
+<script>
+// Worker URL. Empty runs the simulated preview.
+const ENDPOINT = '';
+
+const TOPICS = ['decision rights','operating cadence','accountability and follow-through','org design and spans of control','prioritisation and saying no','change fatigue','process improvement','meeting load','performance management','cross-functional handoffs','capacity planning','risk and escalation','middle management','delegation','metrics that mislead'];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inl = t => esc(t).replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+function md(src){const o=[];let l=[];const f=()=>{if(l.length){o.push('<ul>'+l.map(x=>`<li>${inl(x)}</li>`).join('')+'</ul>');l=[]}};
+  for(const ln of String(src).split('\n')){const t=ln.trim();if(!t){f();continue}
+    if(/^#{2,3}\s/.test(t)){f();o.push(`<h3>${inl(t.replace(/^#+\s*/,''))}</h3>`)}
+    else if(/^[-*]\s+/.test(t))l.push(t.replace(/^[-*]\s+/,''));else{f();o.push(`<p>${inl(t)}</p>`)}}
+  f();return o.join('')}
+
+function fillTopics(list){ const sel=$('topic'); sel.innerHTML='<option value="">Surprise me</option>'+list.map(t=>`<option value="${t.i}">${esc(t.name)}</option>`).join(''); }
+fillTopics(TOPICS.map((name,i)=>({i,name})));
+if (!ENDPOINT) $('sim').style.display='block';
+
+const STEP_IDS=['research','plan','write','check'];
+const DEFAULTS={research:'Searches the web for credible material',plan:'Picks one idea and outlines four sections',write:'Writes each section in its own call',check:'Keeps only sources the search returned'};
+function resetSteps(){STEP_IDS.forEach(id=>{const el=$('s-'+id);el.className='step';el.querySelector('.d').textContent=DEFAULTS[id];el.querySelector('.ic').textContent=STEP_IDS.indexOf(id)+1})}
+function setStep(id,state,detail){
+  const el=$('s-'+id); if(!el)return;
+  el.className='step '+(state==='done'?'done':state==='run'?'run':'');
+  el.querySelector('.ic').textContent = state==='done' ? '✓' : (state==='run' ? '' : STEP_IDS.indexOf(id)+1);
+  if(detail) el.querySelector('.d').textContent=detail;
+}
+function showError(msg){const e=$('err');e.textContent=msg;e.style.display='block'}
+function showArticle(a){
+  const src=(a.sources||[]).length?`<div class="src">Sources: `+a.sources.map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.publisher||s.url)}</a>`).join(' · ')+`</div>`:'';
+  const o=$('out'); o.style.display='block';
+  o.innerHTML=`<div class="date"><span class="tag">${a.sim?'Example':a.replay?'Replay of a real run':'Written live'}</span><span class="tag">${esc(a.topic||'')}</span><span class="tag">${a.words||''} words</span></div><h2 class="t">${esc(a.title)}</h2><p class="lede">${esc(a.description||'')}</p>${md(a.body||'')}${src}<p class="fine">${a.replay?'Researched and written by my pipeline earlier, then replayed here so this click costs nothing. ':''}Demo articles are about 150 words. The weekly version runs about 450.</p>`;
+  o.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function handle(ev){
+  if(ev.type==='step') setStep(ev.id,ev.state,ev.detail);
+  else if(ev.type==='article'){ showArticle(ev); }
+  else if(ev.type==='error') showError(ev.message);
+}
+
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function simulate(){
+  const ev=[['research','run','Searching the web: delegation',1400],['research','done','6 findings, 3 verified sources',500],['plan','run','Planning four sections',900],['plan','done','Who actually decides? A test for hidden approvals',400],
+   ['write','run','writing section 1 of 4',1000],['write','run','writing section 2 of 4',1000],['write','run','writing section 3 of 4',1000],['write','run','writing section 4 of 4',1000],['write','done','152 words',300],['check','done','Sources checked against the search results',500]];
+  for(const [id,state,detail,ms] of ev){handle({type:'step',id,state,detail});await sleep(ms)}
+  handle({type:'article',sim:true,topic:'delegation',words:152,title:'Who actually decides? A test for hidden approvals',description:'Example output. Connect the live endpoint to see a real, freshly researched article.',body:'Most teams can name who owns a decision. Far fewer can name who can quietly undo it.\n\n## Where the example ends\n\nThis is placeholder text so you can see the layout. A real run researches live sources and cites them.\n\n## What to try this week\n\nPick one recent decision and trace every approval it needed. Count the ones nobody had written down.',sources:[]});
+}
+
+async function live(topic){
+  const r=await fetch(ENDPOINT+'/demo'+(topic!==''?'?topic='+encodeURIComponent(topic):''));
+  const reader=r.body.getReader(), dec=new TextDecoder(); let buf='';
+  for(;;){
+    const {value,done}=await reader.read(); if(done)break;
+    buf+=dec.decode(value,{stream:true});
+    let i; while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1); if(line){try{handle(JSON.parse(line))}catch(e){}}}
+  }
+  if(buf.trim()){try{handle(JSON.parse(buf))}catch(e){}}
+}
+
+$('go').addEventListener('click',async()=>{
+  const btn=$('go'); btn.disabled=true; btn.textContent='Working…';
+  $('err').style.display='none'; $('out').style.display='none'; resetSteps();
+  try{ ENDPOINT ? await live($('topic').value) : await simulate(); }
+  catch(e){ showError('Could not reach the demo right now. Please try again in a moment.'); }
+  btn.disabled=false; btn.textContent='Generate another';
+});
+
+// Use the live topic list if the Worker is reachable
+if(ENDPOINT) fetch(ENDPOINT+'/demo-info').then(r=>r.json()).then(i=>{
+  if(i.topics)fillTopics(i.topics);
+  if(i.mode==='replay') $('fine').textContent='This replays a real run of my pipeline, so it costs nothing and is instant to start. The weekly version researches live.';
+  if(i.enabled===false){$('go').disabled=true;$('fine').textContent='The demo is switched off right now. The build notes below still apply.'}
+}).catch(()=>{});
+</script>
+</body>
+</html>
